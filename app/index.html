@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Open Slides</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font-family:sans-serif;background:#ddd}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#fff;align-items:center}
+button,input,select,textarea{font-size:16px;min-height:44px}button{padding:0 14px}
+#area{flex:1;overflow:auto;padding:12px}#wrap{margin:auto;overflow:hidden}
+.page{width:794px;height:1122px;background:#fff;position:relative;overflow:hidden;transform-origin:0 0;display:none}
+.page.on{display:block}.o{position:absolute;touch-action:none}.t{white-space:pre-wrap;overflow:hidden}
+.o img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sel{outline:2px dashed #07f}.h{position:absolute;right:0;bottom:0;width:32px;height:32px;background:#07f}
+@page{size:210mm 297mm;margin:0}
+@media print{body{display:block;height:auto;background:#fff}.bar,.h{display:none}#area{padding:0;overflow:visible}
+#wrap{width:auto!important;height:auto!important;overflow:visible}.page{display:block;transform:none!important;break-after:page}
+.page:last-child{break-after:auto}.sel{outline:0}*{-webkit-print-color-adjust:exact}}
+</style></head><body>
+<div class="bar">
+<button id="addT">+ Text</button><button id="addR">+ Box</button><button id="addC">+ Circle</button><button id="addI">+ Image</button>
+<button id="undo">Undo</button><button id="prev">◀</button><span id="num"></span><button id="next">▶</button><button id="addP">+ Page</button><button id="delP">Page hatao</button>
+<button id="save">Save</button><button id="open">Open</button><button id="pdf">PDF</button>
+</div>
+<div class="bar" id="props" hidden>
+<textarea id="text" rows="1"></textarea><input id="size" type="number" min="8" max="200" style="width:80px">
+<input id="color" type="color"><button id="dup">Copy</button><button id="front">Upar</button><button id="back">Neeche</button><button id="del">Delete</button>
+</div>
+<div id="area"><div id="wrap"></div></div>
+<input id="img" type="file" accept="image/*" hidden><input id="file" type="file" hidden>
+<script>
+const $=id=>document.getElementById(id), KEY='minilayout';
+let doc={pages:[[]]}, page=0, sel=null, history=[], scale=1;
+const valid=d=>d&&Array.isArray(d.pages)&&d.pages.length&&d.pages.every(Array.isArray);
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))doc=d}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){alert('Auto-save full hai. Save button se file save karein.')}}
+function snap(){history.push(JSON.stringify(doc));if(history.length>20)history.shift()}
+const cur=()=>doc.pages[page][sel];
+function render(){
+  page=Math.min(page,doc.pages.length-1);
+  scale=Math.min(1,($('area').clientWidth-24)/794);
+  const w=$('wrap');w.innerHTML='';w.style.width=794*scale+'px';w.style.height=1122*scale+'px';
+  doc.pages.forEach((objs,p)=>{
+    const pg=document.createElement('div');pg.className='page'+(p===page?' on':'');pg.style.transform='scale('+scale+')';
+    objs.forEach((o,i)=>{
+      const e=document.createElement('div');e.className='o';
+      Object.assign(e.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'});
+      if(o.type==='text'){e.classList.add('t');e.textContent=o.text;e.style.color=o.color;e.style.fontSize=o.size+'px'}
+      else if(o.type==='image'){const m=new Image();m.src=o.src;e.appendChild(m)}
+      else{e.style.background=o.color;if(o.type==='circle')e.style.borderRadius='50%'}
+      if(p===page&&i===sel){e.classList.add('sel');const h=document.createElement('div');h.className='h';e.appendChild(h)}
+      e.onpointerdown=ev=>drag(ev,i,e);
+      pg.appendChild(e);
+    });
+    w.appendChild(pg);
+  });
+  $('num').textContent=(page+1)+' / '+doc.pages.length;
+  const o=sel===null?null:cur();$('props').hidden=!o;
+  if(o){$('text').hidden=$('size').hidden=o.type!=='text';$('color').hidden=o.type==='image';
+    if(o.type==='text'){$('text').value=o.text;$('size').value=o.size}
+    if(o.color)$('color').value=o.color}
+}
+function drag(ev,i,el){
+  ev.stopPropagation();
+  const resize=ev.target.className==='h';
+  if(sel!==i){sel=i;render();return}
+  const o=cur(),s={...o},x=ev.clientX,y=ev.clientY;let moved=false;
+  el.setPointerCapture(ev.pointerId);
+  el.onpointermove=m=>{
+    const dx=(m.clientX-x)/scale,dy=(m.clientY-y)/scale;
+    if(!moved){if(Math.hypot(dx,dy)<4)return;snap();moved=true}
+    if(resize){o.w=Math.max(40,s.w+dx);o.h=Math.max(40,s.h+dy);el.style.width=o.w+'px';el.style.height=o.h+'px'}
+    else{o.x=Math.min(754,Math.max(40-o.w,s.x+dx));o.y=Math.min(1082,Math.max(40-o.h,s.y+dy));el.style.left=o.x+'px';el.style.top=o.y+'px'}
+  };
+  el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;if(moved)store();render()};
+}
+function change(fn){snap();fn();store();render()}
+function add(o){change(()=>{doc.pages[page].push({x:100,y:100,w:250,h:150,color:'#3366cc',...o});sel=doc.pages[page].length-1})}
+$('area').onpointerdown=()=>{if(sel!==null){sel=null;render()}};
+$('addT').onclick=()=>add({type:'text',text:'Yahan likhein',size:32,color:'#000000',w:350,h:100});
+$('addR').onclick=()=>add({type:'rect'});
+$('addC').onclick=()=>add({type:'circle',w:150});
+$('addI').onclick=()=>$('img').click();
+$('img').onchange=()=>{const f=$('img').files[0];$('img').value='';if(!f)return;
+  const url=URL.createObjectURL(f),m=new Image();
+  m.onload=()=>{const k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+    add({type:'image',src:c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.85),color:'',w:350,h:350*c.height/c.width});URL.revokeObjectURL(url)};
+  m.onerror=()=>alert('Image nahi khul payi');m.src=url};
+$('text').onfocus=$('size').onfocus=$('color').onfocus=snap;
+$('text').oninput=()=>{cur().text=$('text').value;live()};
+$('size').oninput=()=>{cur().size=Math.min(200,Math.max(8,+$('size').value||8));live()};
+$('color').oninput=()=>{cur().color=$('color').value;live()};
+function live(){store();const e=document.querySelector('.page.on').children[sel],o=cur();
+  if(o.type==='text'){e.firstChild?e.firstChild.nodeType===3&&(e.firstChild.nodeValue=o.text):e.prepend(o.text);
+    if(e.firstChild&&e.firstChild.nodeType!==3)e.prepend(o.text);e.style.color=o.color;e.style.fontSize=o.size+'px'}else e.style.background=o.color}
+$('dup').onclick=()=>{const o=cur();add({...o,x:Math.min(754,o.x+20),y:Math.min(1082,o.y+20)})};
+function move(front){change(()=>{const a=doc.pages[page],[o]=a.splice(sel,1);front?a.push(o):a.unshift(o);sel=front?a.length-1:0})}
+$('front').onclick=()=>move(true);$('back').onclick=()=>move(false);
+$('del').onclick=()=>change(()=>{doc.pages[page].splice(sel,1);sel=null});
+$('undo').onclick=()=>{let s;while((s=history.pop())&&s===JSON.stringify(doc));if(s){doc=JSON.parse(s);sel=null;store();render()}};
+$('prev').onclick=()=>{page=Math.max(0,page-1);sel=null;render()};
+$('next').onclick=()=>{page=Math.min(doc.pages.length-1,page+1);sel=null;render()};
+$('addP').onclick=()=>change(()=>{doc.pages.splice(++page,0,[]);sel=null});
+$('delP').onclick=()=>{if(doc.pages.length>1&&confirm('Ye page hatayein?'))change(()=>{doc.pages.splice(page,1);sel=null})};
+$('save').onclick=()=>window.Android?Android.save(JSON.stringify(doc)):alert('Save sirf app mein chalta hai');
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;change(()=>{doc=d;page=0;sel=null})}catch(e){alert('Ye Open Slides file nahi hai')}};
+$('pdf').onclick=()=>{sel=null;render();window.Android?Android.pdf():print()};
+onresize=()=>{if(!document.activeElement.matches('textarea,input'))render()};
+render();
+</script></body></html>
