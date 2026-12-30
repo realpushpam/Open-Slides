@@ -1,61 +1,99 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Open Slides</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font-family:sans-serif;background:#ddd}
-.bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#fff;align-items:center}
-button,input,select,textarea{font-size:16px;min-height:44px}button{padding:0 14px}
-#area{flex:1;overflow:auto;padding:12px}#wrap{margin:auto;overflow:hidden}
-.page{width:794px;height:1122px;background:#fff;position:relative;overflow:hidden;transform-origin:0 0;display:none}
-.page.on{display:block}.o{position:absolute;touch-action:none}.t{white-space:pre-wrap;overflow:hidden}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px sans-serif;background:#f1f1f1;color:#222}
+.bar{display:flex;gap:2px;padding:3px 4px;background:#f1f1f1;border-bottom:1px solid #ccc;overflow-x:auto;flex:none;align-items:center}
+button,select,input,textarea{font:inherit;min-height:36px;min-width:36px;flex:none;border:1px solid transparent;border-radius:3px;background:transparent;color:inherit}
+input,textarea{border-color:#bbb;background:#fff}button:active,button.on{background:#cfe0f3;border-color:#6a9fd4}
+#menu{background:#fff}#menu select{appearance:none;padding:0 9px}
+input[type=color]{width:40px;padding:2px}
+#main{flex:1;display:flex;min-height:0}
+#list{width:128px;overflow:auto;background:#e4e4e4;border-right:1px solid #bbb;padding:6px}
+.th{display:flex;gap:4px;margin-bottom:8px;padding:3px;border:2px solid transparent}.th.on{border-color:#c4501b}
+.th>div{overflow:hidden;box-shadow:0 0 3px #888;pointer-events:none}
+#area{flex:1;overflow:auto;padding:14px;background:#c9c9c9}#wrap{margin:auto;overflow:hidden;box-shadow:0 1px 6px #555}
+.page{position:relative;overflow:hidden;background:#fff;transform-origin:0 0}
+.o{position:absolute;touch-action:none}.t{white-space:pre-wrap;overflow:hidden;line-height:1.2}
 .o img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.sel{outline:2px dashed #07f}.h{position:absolute;right:0;bottom:0;width:32px;height:32px;background:#07f}
-@page{size:210mm 297mm;margin:0}
-@media print{body{display:block;height:auto;background:#fff}.bar,.h{display:none}#area{padding:0;overflow:visible}
-#wrap{width:auto!important;height:auto!important;overflow:visible}.page{display:block;transform:none!important;break-after:page}
-.page:last-child{break-after:auto}.sel{outline:0}*{-webkit-print-color-adjust:exact}}
-</style></head><body>
+.sel{outline:2px dashed #07f}.h{position:absolute;right:0;bottom:0;width:28px;height:28px;background:#2a7ab0}
+#side{width:210px;overflow:auto;padding:8px;border-left:1px solid #bbb;display:flex;flex-direction:column;gap:6px}
+#side h3{margin:0;font-size:14px}.t[contenteditable]{outline:2px solid #07f;cursor:text;user-select:text;touch-action:auto}.row{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+#status{display:flex;justify-content:space-between;padding:4px 10px;border-top:1px solid #bbb;font-size:12px}
+#show{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9}
+#show .page{animation:f .4s}@keyframes f{from{opacity:0}}
+#show button{position:absolute;top:8px;right:8px;color:#fff;background:#0008}
+#print{display:none}
+@media(max-width:700px){#list{width:92px}#main{flex-wrap:wrap}#area{min-width:0;flex-basis:calc(100% - 92px);height:100%}#main.has #list,#main.has #area{height:65%}#side{width:100%;height:35%;border-top:1px solid #bbb}#side.idle{display:none}}
+@media print{body{display:block;height:auto;background:#fff}body>*{display:none!important}body>#print{display:block!important}
+#print .page{break-after:page}#print .page:last-child{break-after:auto}*{-webkit-print-color-adjust:exact}}
+</style><style id="ps"></style></head><body>
+<div class="bar" id="menu"></div>
+<div class="bar" id="std"></div>
 <div class="bar">
-<button id="addT">+ Text</button><button id="addR">+ Box</button><button id="addC">+ Circle</button><button id="addI">+ Image</button>
-<button id="undo">Undo</button><button id="prev">◀</button><span id="num"></span><button id="next">▶</button><button id="addP">+ Page</button><button id="delP">Page hatao</button>
-<button id="save">Save</button><button id="open">Open</button><button id="pdf">PDF</button>
+<select id="font"><option value="sans-serif">Sans</option><option value="serif">Serif</option><option value="monospace">Mono</option><option value="cursive">Cursive</option></select>
+<select id="size"></select>
+<button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button>
+<button data-c="left">⇤</button><button data-c="center">↔</button><button data-c="right">⇥</button>
+<label>Rang <input id="color" type="color"></label><label>Background <input id="bg" type="color"></label>
 </div>
-<div class="bar" id="props" hidden>
-<textarea id="text" rows="1"></textarea><input id="size" type="number" min="8" max="200" style="width:80px">
-<input id="color" type="color"><button id="dup">Copy</button><button id="front">Upar</button><button id="back">Neeche</button><button id="del">Delete</button>
-</div>
-<div id="area"><div id="wrap"></div></div>
+<div id="main"><div id="list"></div><div id="area"><div id="wrap"></div></div>
+<div id="side"><h3>Properties</h3>
+<div class="row" id="geo">X<input id="x" type="number" style="width:70px">Y<input id="y" type="number" style="width:70px">W<input id="w" type="number" style="width:70px">H<input id="h" type="number" style="width:70px"></div>
+<div class="row"><button data-c="dup">Duplicate</button><button data-c="front">Upar</button><button data-c="back">Neeche</button><button data-c="mid">Center</button><button data-c="del">Delete</button></div>
+</div></div>
+<div id="status"><span id="num"></span><span id="zl"></span></div>
+<div id="show" hidden></div><div id="print"></div>
 <input id="img" type="file" accept="image/*" hidden><input id="file" type="file" hidden>
 <script>
-const $=id=>document.getElementById(id), KEY='minilayout';
-let doc={pages:[[]]}, page=0, sel=null, history=[], scale=1;
-const valid=d=>d&&Array.isArray(d.pages)&&d.pages.length&&d.pages.every(Array.isArray);
-try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))doc=d}catch(e){}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){alert('Auto-save full hai. Save button se file save karein.')}}
-function snap(){history.push(JSON.stringify(doc));if(history.length>20)history.shift()}
-const cur=()=>doc.pages[page][sel];
-function render(){
-  page=Math.min(page,doc.pages.length-1);
-  scale=Math.min(1,($('area').clientWidth-24)/794);
-  const w=$('wrap');w.innerHTML='';w.style.width=794*scale+'px';w.style.height=1122*scale+'px';
-  doc.pages.forEach((objs,p)=>{
-    const pg=document.createElement('div');pg.className='page'+(p===page?' on':'');pg.style.transform='scale('+scale+')';
-    objs.forEach((o,i)=>{
-      const e=document.createElement('div');e.className='o';
-      Object.assign(e.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'});
-      if(o.type==='text'){e.classList.add('t');e.textContent=o.text;e.style.color=o.color;e.style.fontSize=o.size+'px'}
-      else if(o.type==='image'){const m=new Image();m.src=o.src;e.appendChild(m)}
-      else{e.style.background=o.color;if(o.type==='circle')e.style.borderRadius='50%'}
-      if(p===page&&i===sel){e.classList.add('sel');const h=document.createElement('div');h.className='h';e.appendChild(h)}
-      e.onpointerdown=ev=>drag(ev,i,e);
-      pg.appendChild(e);
-    });
-    w.appendChild(pg);
+const $=id=>document.getElementById(id),KEY='minilayout';
+const blank=()=>({w:960,h:540,pages:[[]]});
+let doc=blank(),page=0,sel=null,past=[],future=[],scale=1,zoom=1,clip=null,slide=0;
+const valid=d=>d&&Array.isArray(d.pages)&&d.pages.length&&d.pages.every(p=>Array.isArray(p)&&p.every(o=>o&&typeof o==='object'));
+// Purani files A4 portrait thi, unka size wahi rahe
+const fix=d=>({w:794,h:1122,...d});
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))doc=fix(d)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){alert('Auto-save full hai. File menu se Save karein.')}};
+const snap=()=>{past.push(JSON.stringify(doc));if(past.length>30)past.shift();future=[]};
+const change=f=>{snap();f();store();render()};
+const objs=()=>doc.pages[page],cur=()=>sel===null?null:objs()[sel];
+
+function draw(p,k,edit){
+  const pg=document.createElement('div');pg.className='page';
+  Object.assign(pg.style,{width:doc.w+'px',height:doc.h+'px',transform:'scale('+k+')',background:doc.bg||'#ffffff'});
+  doc.pages[p].forEach((o,i)=>{
+    const e=document.createElement('div'),s=e.style;e.className='o';
+    Object.assign(s,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'});
+    if(o.type==='text'){e.classList.add('t');e.textContent=o.text;Object.assign(s,{color:o.color,fontSize:o.size+'px',fontFamily:o.font||'sans-serif',fontWeight:o.bold?'bold':'normal',fontStyle:o.italic?'italic':'normal',textDecoration:o.underline?'underline':'none',textAlign:o.align||'left'})}
+    else if(o.type==='image'){const m=new Image();m.src=o.src;e.appendChild(m)}
+    else{s.background=o.color;if(o.type==='circle')s.borderRadius='50%';if(o.type==='tri')s.clipPath='polygon(50% 0,100% 100%,0 100%)'}
+    if(edit){e.onpointerdown=ev=>drag(ev,i,e);
+      if(i===sel){e.classList.add('sel');const h=document.createElement('div');h.className='h';if(o.type==='tri')s.clipPath='';if(o.type==='tri')s.background=o.color+'88';e.appendChild(h)}}
+    pg.appendChild(e);
   });
-  $('num').textContent=(page+1)+' / '+doc.pages.length;
-  const o=sel===null?null:cur();$('props').hidden=!o;
-  if(o){$('text').hidden=$('size').hidden=o.type!=='text';$('color').hidden=o.type==='image';
-    if(o.type==='text'){$('text').value=o.text;$('size').value=o.size}
+  return pg;
+}
+function box(p,k,edit){const b=document.createElement('div');b.style.width=doc.w*k+'px';b.style.height=doc.h*k+'px';b.appendChild(draw(p,k,edit));return b}
+function canvas(){
+  const a=$('area');scale=Math.max(.1,Math.min(1.5,(a.clientWidth-28)/doc.w,(a.clientHeight-28)/doc.h))*zoom;
+  const w=$('wrap'),b=box(page,scale,true);w.style.width=b.style.width;w.style.height=b.style.height;w.replaceChildren(b);
+  $('zl').textContent=Math.round(scale*100)+'%';
+}
+function thumbs(){
+  $('list').replaceChildren(...doc.pages.map((_,p)=>{
+    const t=document.createElement('div');t.className='th'+(p===page?' on':'');t.append(p+1,box(p,($('list').clientWidth-40)/doc.w));
+    t.onclick=()=>go(p);return t}));
+}
+function render(){
+  page=Math.max(0,Math.min(page,doc.pages.length-1));if(!cur())sel=null;
+  const o=cur();$('side').classList.toggle('idle',!o);$('main').classList.toggle('has',!!o);
+  if(o){for(const k of ['x','y','w','h'])$(k).value=Math.round(o[k]);
+    if(o.type==='text'){$('size').value=o.size;$('font').value=o.font||'sans-serif'}
     if(o.color)$('color').value=o.color}
+  $('bg').value=doc.bg||'#ffffff';
+  document.querySelectorAll('[data-c=bold],[data-c=italic],[data-c=underline]').forEach(b=>b.classList.toggle('on',!!(o&&o[b.dataset.c])));
+  $('num').textContent='Slide '+(page+1)+' / '+doc.pages.length;
+  canvas();thumbs();
 }
 function drag(ev,i,el){
   ev.stopPropagation();
@@ -66,45 +104,107 @@ function drag(ev,i,el){
   el.onpointermove=m=>{
     const dx=(m.clientX-x)/scale,dy=(m.clientY-y)/scale;
     if(!moved){if(Math.hypot(dx,dy)<4)return;snap();moved=true}
-    if(resize){o.w=Math.max(40,s.w+dx);o.h=Math.max(40,s.h+dy);el.style.width=o.w+'px';el.style.height=o.h+'px'}
-    else{o.x=Math.min(754,Math.max(40-o.w,s.x+dx));o.y=Math.min(1082,Math.max(40-o.h,s.y+dy));el.style.left=o.x+'px';el.style.top=o.y+'px'}
+    if(resize){o.w=Math.max(20,s.w+dx);o.h=Math.max(4,s.h+dy)}
+    else{o.x=Math.min(doc.w-20,Math.max(20-o.w,s.x+dx));o.y=Math.min(doc.h-20,Math.max(20-o.h,s.y+dy))}
+    Object.assign(el.style,{left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px'});
   };
-  el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null;if(moved)store();render()};
+  el.onpointercancel=()=>{el.onpointermove=null;if(moved){store();render()}};
+  el.onpointerup=()=>{el.onpointercancel();if(!moved&&!resize&&o.type==='text')edit(el,o)};
 }
-function change(fn){snap();fn();store();render()}
-function add(o){change(()=>{doc.pages[page].push({x:100,y:100,w:250,h:150,color:'#3366cc',...o});sel=doc.pages[page].length-1})}
-$('area').onpointerdown=()=>{if(sel!==null){sel=null;render()}};
-$('addT').onclick=()=>add({type:'text',text:'Yahan likhein',size:32,color:'#000000',w:350,h:100});
-$('addR').onclick=()=>add({type:'rect'});
-$('addC').onclick=()=>add({type:'circle',w:150});
-$('addI').onclick=()=>$('img').click();
+// Text box ke andar hi likhna
+function edit(el,o){
+  let typed=false;
+  el.querySelector('.h')?.remove();el.contentEditable='plaintext-only';
+  el.onpointerdown=ev=>ev.stopPropagation();el.onpointermove=el.onpointerup=el.onpointercancel=null;
+  el.oninput=()=>{if(!typed){snap();typed=true}o.text=el.innerText;store()};
+  el.onblur=()=>{el.removeAttribute('contenteditable');el.onpointerdown=ev=>drag(ev,objs().indexOf(o),el);thumbs()};
+  el.focus();
+  const r=document.createRange();r.selectNodeContents(el);if(o.text!=='Yahan likhein')r.collapse(false);
+  getSelection().removeAllRanges();getSelection().addRange(r);
+}
+const go=p=>{page=p;sel=null;render()};
+const mk=o=>({x:doc.w*.1,y:doc.h*.2,w:250,h:150,color:'#3366cc',...o});
+const add=o=>change(()=>{objs().push(mk(o));sel=objs().length-1});
+const txt=o=>mk({type:'text',text:'Yahan likhein',size:32,color:'#000000',w:350,h:60,...o});
+const layout=list=>change(()=>{doc.pages.splice(++page,0,list);sel=null});
+function shift(d){const to=page+d;if(to<0||to>=doc.pages.length)return;change(()=>{const [p]=doc.pages.splice(page,1);doc.pages.splice(to,0,p);page=to})}
+function order(front){if(!cur())return;change(()=>{const a=objs(),[o]=a.splice(sel,1);front?a.push(o):a.unshift(o);sel=front?a.length-1:0})}
+function hist(from,to){if(!from.length)return;to.push(JSON.stringify(doc));doc=JSON.parse(from.pop());sel=null;store();render()}
+function style(k,v){const o=cur();if(o&&o.type==='text')change(()=>o[k]=v)}
+function present(p){
+  slide=p;const s=$('show');s.hidden=false;
+  const x=document.createElement('button');x.textContent='✕ Band';x.onclick=e=>{e.stopPropagation();s.hidden=true};
+  s.replaceChildren(box(slide,Math.min(innerWidth/doc.w,innerHeight/doc.h)),x);
+}
+const next=d=>{const p=slide+d;if(p>=doc.pages.length)$('show').hidden=true;else present(Math.max(0,p))};
+$('show').onclick=e=>next(e.clientX<innerWidth/4?-1:1);
+function pdf(){
+  sel=null;render();$('show').hidden=true;
+  $('ps').textContent='@page{size:'+doc.w+'px '+doc.h+'px;margin:0}';
+  $('print').replaceChildren(...doc.pages.map((_,p)=>draw(p,1)));
+  window.Android?Android.pdf(doc.w>doc.h):print();
+}
+const C={
+ new:['Nayi file',()=>{if(confirm('Nayi file banayein? Purani Save kar lein.'))change(()=>{doc=blank();page=0;sel=null})}],
+ open:['Open',()=>$('file').click()],
+ save:['Save',()=>window.Android?Android.save(JSON.stringify(doc)):alert('Save sirf app mein chalta hai')],
+ pdf:['PDF export',pdf],
+ undo:['Undo',()=>hist(past,future)],redo:['Redo',()=>hist(future,past)],
+ copy:['Copy',()=>{if(cur())clip={...cur()}}],
+ paste:['Paste',()=>{if(clip)add({...clip,x:clip.x+20,y:clip.y+20})}],
+ cut:['Cut',()=>{if(cur()){C.copy[1]();C.del[1]()}}],
+ del:['Delete',()=>{if(cur())change(()=>{objs().splice(sel,1);sel=null})}],
+ dup:['Duplicate',()=>{const o=cur();if(o)add({...o,x:o.x+20,y:o.y+20})}],
+ text:['Text box',()=>{add(txt());edit($('wrap').querySelector('.page').children[sel],cur())}],
+ image:['Image',()=>$('img').click()],
+ rect:['Rectangle',()=>add({type:'rect'})],
+ circle:['Ellipse',()=>add({type:'circle',w:150})],
+ tri:['Triangle',()=>add({type:'tri'})],
+ line:['Line',()=>add({type:'rect',h:4,color:'#000000'})],
+ bold:['Bold',()=>style('bold',!cur()?.bold)],italic:['Italic',()=>style('italic',!cur()?.italic)],underline:['Underline',()=>style('underline',!cur()?.underline)],
+ left:['Left align',()=>style('align','left')],center:['Center align',()=>style('align','center')],right:['Right align',()=>style('align','right')],
+ front:['Upar lao',()=>order(true)],back:['Neeche bhejo',()=>order(false)],
+ mid:['Slide ke beech',()=>{const o=cur();if(o)change(()=>{o.x=(doc.w-o.w)/2;o.y=(doc.h-o.h)/2})}],
+ slide:['Nayi slide',()=>layout([])],
+ title:['Title slide',()=>layout([txt({text:'Title',x:doc.w*.1,y:doc.h*.3,w:doc.w*.8,h:80,size:56,align:'center'}),txt({text:'Subtitle',x:doc.w*.1,y:doc.h*.52,w:doc.w*.8,align:'center'})])],
+ content:['Title aur content',()=>layout([txt({text:'Title',x:doc.w*.06,y:30,w:doc.w*.88,h:70,size:44}),txt({text:'• Point 1\n• Point 2',x:doc.w*.06,y:130,w:doc.w*.88,h:doc.h-170,size:28})])],
+ dups:['Slide duplicate',()=>layout(JSON.parse(JSON.stringify(objs())))],
+ dels:['Slide delete',()=>{if(doc.pages.length>1&&confirm('Ye slide hatayein?'))change(()=>{doc.pages.splice(page,1);sel=null})}],
+ sup:['Slide upar',()=>shift(-1)],sdown:['Slide neeche',()=>shift(1)],
+ wide:['Slide size 16:9',()=>change(()=>{doc.w=960;doc.h=540})],
+ a4:['Slide size A4',()=>change(()=>{doc.w=794;doc.h=1122})],
+ zin:['Zoom in',()=>{zoom=Math.min(3,zoom*1.25);canvas()}],zout:['Zoom out',()=>{zoom=Math.max(.5,zoom/1.25);canvas()}],fit:['Page fit',()=>{zoom=1;canvas()}],
+ start:['Shuru se',()=>present(0)],here:['Is slide se',()=>present(page)]
+};
+Object.entries({File:'new open save pdf',Edit:'undo redo cut copy paste dup del',View:'zin zout fit',Insert:'text image rect circle tri line',Format:'bold italic underline left center right front back mid',Slide:'slide title content dups dels sup sdown wide a4','Slide Show':'start here'}).forEach(([name,ids])=>{
+  const s=document.createElement('select');s.add(new Option(name,''));ids.split(' ').forEach(i=>s.add(new Option(C[i][0],i)));
+  s.onchange=()=>{const i=s.value;s.value='';C[i]&&C[i][1]()};$('menu').appendChild(s)});
+'new:📄 open:📂 save:💾 pdf:PDF undo:↶ redo:↷ copy:⧉ paste:📋 text:T image:🖼 rect:▭ circle:◯ tri:△ line:╱ slide:＋Slide start:▶'.split(' ').forEach(t=>{
+  const [i,l]=t.split(':'),b=document.createElement('button');b.textContent=l;b.title=C[i][0];b.setAttribute('aria-label',b.title);b.onclick=C[i][1];$('std').appendChild(b)});
+document.querySelectorAll('[data-c]').forEach(b=>{b.onclick=C[b.dataset.c][1];b.title=C[b.dataset.c][0]});
+[12,16,20,24,28,32,40,44,56,72,96,144].forEach(n=>$('size').add(new Option(n,n)));$('size').value=32;
+$('font').onchange=()=>style('font',$('font').value);
+$('size').onchange=()=>style('size',+$('size').value);
+$('color').onchange=()=>{const o=cur();if(o&&o.type!=='image')change(()=>o.color=$('color').value)};
+$('bg').onchange=()=>change(()=>doc.bg=$('bg').value);
+for(const k of ['x','y','w','h'])$(k).onchange=()=>{const o=cur(),v=+$(k).value;if(o)change(()=>o[k]=k==='w'||k==='h'?Math.max(4,v):v)};
+$('area').onpointerdown=()=>{if(sel!==null){document.activeElement.blur();sel=null;render()}};
 $('img').onchange=()=>{const f=$('img').files[0];$('img').value='';if(!f)return;
   const url=URL.createObjectURL(f),m=new Image();
   m.onload=()=>{const k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');
     c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
-    add({type:'image',src:c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.85),color:'',w:350,h:350*c.height/c.width});URL.revokeObjectURL(url)};
+    const w=Math.min(350,300*c.width/c.height);
+    add({type:'image',src:c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.85),color:'',w,h:w*c.height/c.width});URL.revokeObjectURL(url)};
   m.onerror=()=>alert('Image nahi khul payi');m.src=url};
-$('text').onfocus=$('size').onfocus=$('color').onfocus=snap;
-$('text').oninput=()=>{cur().text=$('text').value;live()};
-$('size').oninput=()=>{cur().size=Math.min(200,Math.max(8,+$('size').value||8));live()};
-$('color').oninput=()=>{cur().color=$('color').value;live()};
-function live(){store();const e=document.querySelector('.page.on').children[sel],o=cur();
-  if(o.type==='text'){e.firstChild?e.firstChild.nodeType===3&&(e.firstChild.nodeValue=o.text):e.prepend(o.text);
-    if(e.firstChild&&e.firstChild.nodeType!==3)e.prepend(o.text);e.style.color=o.color;e.style.fontSize=o.size+'px'}else e.style.background=o.color}
-$('dup').onclick=()=>{const o=cur();add({...o,x:Math.min(754,o.x+20),y:Math.min(1082,o.y+20)})};
-function move(front){change(()=>{const a=doc.pages[page],[o]=a.splice(sel,1);front?a.push(o):a.unshift(o);sel=front?a.length-1:0})}
-$('front').onclick=()=>move(true);$('back').onclick=()=>move(false);
-$('del').onclick=()=>change(()=>{doc.pages[page].splice(sel,1);sel=null});
-$('undo').onclick=()=>{let s;while((s=history.pop())&&s===JSON.stringify(doc));if(s){doc=JSON.parse(s);sel=null;store();render()}};
-$('prev').onclick=()=>{page=Math.max(0,page-1);sel=null;render()};
-$('next').onclick=()=>{page=Math.min(doc.pages.length-1,page+1);sel=null;render()};
-$('addP').onclick=()=>change(()=>{doc.pages.splice(++page,0,[]);sel=null});
-$('delP').onclick=()=>{if(doc.pages.length>1&&confirm('Ye page hatayein?'))change(()=>{doc.pages.splice(page,1);sel=null})};
-$('save').onclick=()=>window.Android?Android.save(JSON.stringify(doc)):alert('Save sirf app mein chalta hai');
-$('open').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;change(()=>{doc=d;page=0;sel=null})}catch(e){alert('Ye Open Slides file nahi hai')}};
-$('pdf').onclick=()=>{sel=null;render();window.Android?Android.pdf():print()};
-onresize=()=>{if(!document.activeElement.matches('textarea,input'))render()};
+  try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;change(()=>{doc=fix(d);page=0;sel=null})}catch(e){alert('Ye Open Slides file nahi hai')}};
+onkeydown=e=>{
+  if(!$('show').hidden){if(e.key==='Escape')$('show').hidden=true;else next(e.key==='ArrowLeft'?-1:1);return}
+  if(e.target.isContentEditable){if(e.key==='Escape')e.target.blur();return}
+  if(e.target.matches('input,select'))return;
+  const k=e.key.toLowerCase(),i=e.ctrlKey||e.metaKey?{z:'undo',y:'redo',c:'copy',v:'paste',x:'cut',s:'save',b:'bold',i:'italic',u:'underline',m:'slide'}[k]:{delete:'del',backspace:'del',f5:'start'}[k];
+  if(i){e.preventDefault();C[i][1]()}
+};
+onresize=()=>{if(!document.activeElement.matches('input,[contenteditable]'))render()};
 render();
 </script></body></html>
