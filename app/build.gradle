@@ -16,7 +16,7 @@ android {
             release {
                 storeFile file(keyFile)
                 storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias 'panna'
+                keyAlias 'openslides'
                 keyPassword System.getenv('KEYSTORE_PASSWORD')
             }
         }
