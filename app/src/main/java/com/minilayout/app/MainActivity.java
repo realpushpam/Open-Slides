@@ -85,11 +85,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void pdf() {
+        public void pdf(boolean landscape) {
             runOnUiThread(() -> {
                 PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 pm.print("Open Slides", web.createPrintDocumentAdapter("OpenSlides"),
-                        new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                        new PrintAttributes.Builder().setMediaSize(landscape ? PrintAttributes.MediaSize.ISO_A4.asLandscape() : PrintAttributes.MediaSize.ISO_A4).build());
             });
         }
     }
