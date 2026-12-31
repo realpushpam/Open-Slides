@@ -345,6 +345,35 @@ dialog#fd[open] { display: flex; flex-direction: column; }
 .kg{display:flex;gap:16px;margin:8px 0}.kg>div{flex:1}.kg label{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 #cpk .kg input{flex:1;width:0;min-height:30px;background:#2b2b2b;color:#eee;border:1px solid #333;border-radius:4px;padding:0 6px}.kg label::first-line{white-space:nowrap}
 #ksw{display:flex;flex-wrap:wrap;gap:3px}#cpk #ksw button{width:26px;min-width:26px;min-height:26px;height:26px;padding:0}
+
+:root[data-mode=dark]{--pri:color-mix(in srgb,var(--acc,#0b57d0) 50%,#fff);--pri-hover:var(--pri);--sec:color-mix(in srgb,var(--acc,#0b57d0) 40%,#1b1c1f);--onsec:#fff;--sur:#1b1c1f;--low:#26272b;--con:#202125;--on:#ececee;--var:#c4c6cb;--line:#55575d;--linev:#34363b;color-scheme:dark}
+:root[data-mode=light]{--pri:var(--acc,#0b57d0);--pri-hover:var(--pri);--sec:color-mix(in srgb,var(--acc,#0b57d0) 18%,#fff)}
+[data-mode=dark] button:hover{background:rgba(255,255,255,.08)}
+[data-mode=dark] button.on{background:var(--sec)}
+[data-mode=dark] button.primary{background:var(--pri);color:#10131a}
+[data-mode=dark] #pop,[data-mode=dark] #cp,[data-mode=dark] #dd,[data-mode=dark] dialog{background:var(--sur);color:var(--on)}
+#area{background:#08090b!important;flex-direction:column;justify-content:safe center;align-items:safe center;gap:12px}
+#wrap{margin:0;flex:none;outline:1.5px solid #7d828c;box-shadow:0 0 0 6px #ffffff12}
+#list .add{flex:none;width:100%;min-height:44px;border:1.5px dashed var(--pri);color:var(--pri);font-size:26px}
+#nd{width:min(420px,92vw);border:1px solid var(--line);border-radius:12px}
+#nd textarea{width:100%;height:140px;padding:8px;justify-content:flex-start}
+
+/* Glass theme: accent color ke saath badalta hai */
+body{background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--acc,#0b57d0) 55%,transparent),transparent 55%),radial-gradient(circle at 100% 35%,color-mix(in srgb,var(--acc,#0b57d0) 30%,#d946ef55),transparent 50%),radial-gradient(circle at 25% 100%,#06b6d455,transparent 55%),var(--low)}
+:root{--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.7)}
+:root[data-mode=dark]{--glass:rgba(28,30,36,.55);--edge:rgba(255,255,255,.14)}
+#topbar,#menu,.toolbar-wrap,#list,#side,#status{background:var(--glass)!important;border-color:var(--edge)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+#pop,#cp,#dd,dialog#fd,#hf,#nd{background:color-mix(in srgb,var(--sur) 78%,transparent)!important;color:var(--on);border:1px solid var(--edge)!important;border-radius:16px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 36px #0006}
+#std,#hf input,#hf select,.bar select{background:var(--glass);border-color:var(--edge)}
+#area{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc,#0b57d0) 22%,#08090b),#08090b 75%)!important}
+button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b57d0) 40%,transparent)}
+.th{border-radius:14px}
+
+/* White look (light mode) */
+:root[data-mode=light]{--sur:#fff;--low:#f6f7f9;--con:#fff;--glass:rgba(255,255,255,.88);--edge:#e3e5ea}
+[data-mode=light] body{background:#fff}
+[data-mode=light] #area{background:#fff!important}
+[data-mode=light] #wrap{outline:1.5px solid #9aa0ab;box-shadow:0 8px 28px #0000002e}
 </style>
 <style id="ps"></style>
 </head>
@@ -438,7 +467,8 @@ dialog#fd[open] { display: flex; flex-direction: column; }
 <dialog id="hf" aria-label="Header and footer">
   <b>Header &amp; Footer</b>
   <label>Font<select id="hfnt"></select></label>
-  <button id="hfadd">＋ Add font file</button><input id="hfu" type="file" hidden>
+  <button id="hfadd">＋ Upload font (font files ya .zip)</button><input id="hfu" type="file" hidden accept=".ttf,.otf,.woff,.woff2,.zip" multiple>
+  <label>Font variant<select id="hfw"><option value="400">Regular</option><option value="700">Bold</option><option value="400i">Italic</option><option value="700i">Bold Italic</option></select></label>
   <label>Text size<select id="hfz"><option>12</option><option selected>14</option><option>18</option><option>24</option><option>32</option></select></label>
   <label>Text color<input id="hfc" type="color" value="#666666"></label>
   <label>Header text<input id="hfh" autocomplete="off"></label>
@@ -465,7 +495,7 @@ dialog#fd[open] { display: flex; flex-direction: column; }
     <button id="fu" title="Add custom font"><span class="material-symbols-outlined">upload_file</span></button>
     <button id="fx" aria-label="Close"><span class="material-symbols-outlined">close</span></button>
   </div>
-  <input id="ff" type="file" hidden accept=".ttf,.otf,.woff,.woff2">
+  <input id="ff" type="file" hidden accept=".ttf,.otf,.woff,.woff2,.zip" multiple>
   <div id="fl"></div>
 </dialog>
 
@@ -509,7 +539,7 @@ const change = f => { snap(); f(); store(); render(); };
 const bgOf = p => doc.bgs?.[p] || doc.bg || '#ffffff';
 const bgOff = p => doc.bgh?.[p] ?? !!doc.bgHide;
 const setAt = (key, p, v) => { doc[key] = doc.pages.map((_, i) => i === p ? v : doc[key]?.[i] ?? null); };
-const slideInsert = (at, bg, off) => { for (const [k, v] of [['bgs', bg], ['bgh', off], ['hfOff', null]]) { const a = doc.pages.map((_, i) => doc[k]?.[i] ?? null); a.splice(at, 0, v); doc[k] = a; } };
+const slideInsert = (at, bg, off) => { for (const [k, v] of [['bgs', bg], ['bgh', off], ['hfOff', null], ['notes', null]]) { const a = doc.pages.map((_, i) => doc[k]?.[i] ?? null); a.splice(at, 0, v); doc[k] = a; } };
 const objs = () => doc.pages[page], cur = () => sel === null ? null : objs()[sel];
 
 const P = {
@@ -629,7 +659,7 @@ function draw(p, k, edit) {
     const d = document.createElement('div');
     d.textContent = t;
     d.style.cssText = 'position:absolute;bottom:10px;pointer-events:none;' + css;
-    Object.assign(d.style, { fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif') });
+    Object.assign(d.style, { fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif'), fontWeight: parseInt(doc.hfWeight || '400'), fontStyle: (doc.hfWeight || '').endsWith('i') ? 'italic' : 'normal' });
     pg.appendChild(d);
   };
   // Header aur footer
@@ -772,7 +802,7 @@ function openHF() {
     const mark = v => { b.className = v ? 'on' : ''; b.setAttribute('aria-pressed', v); };
     mark(!!doc.hfOff?.[i]); b.onclick = () => mark(b.className !== 'on'); return b;
   }));
-  fillHfFonts(doc.hfFont); $('hfz').value = doc.hfSize || 14; $('hfc').value = doc.hfColor || '#666666';
+  fillHfFonts(doc.hfFont); $('hfw').value = doc.hfWeight || '400'; $('hfz').value = doc.hfSize || 14; $('hfc').value = doc.hfColor || '#666666';
   $('hfh').value = doc.header || ''; $('hfa').value = doc.headerAlign || 'left'; $('hff').value = doc.footer || '';
   $('hfm').value = doc.dateMode || ''; $('hfd').value = doc.dateText || '';
   $('hfn').checked = !!doc.num;
@@ -782,7 +812,7 @@ $('hfx').onclick = () => $('hf').close();
 $('hfok').onclick = () => {
   $('hf').close();
   change(() => Object.assign(doc, { header: $('hfh').value, headerAlign: $('hfa').value, footer: $('hff').value,
-    dateMode: $('hfm').value, dateText: $('hfd').value, num: $('hfn').checked, hfFont: $('hfnt').value, hfSize: +$('hfz').value, hfColor: $('hfc').value, hfOff: [...$('hfp').children].map(b => b.className === 'on') }));
+    dateMode: $('hfm').value, dateText: $('hfd').value, num: $('hfn').checked, hfFont: $('hfnt').value, hfWeight: $('hfw').value, hfSize: +$('hfz').value, hfColor: $('hfc').value, hfOff: [...$('hfp').children].map(b => b.className === 'on') }));
 };
 
 function box(p, k, edit) {
@@ -814,6 +844,10 @@ function thumbs() {
     t.onclick = () => { $('main').classList.remove('sort'); go(p); };
     return t;
   }));
+  const add = document.createElement('button');
+  add.className = 'add'; add.textContent = '+'; add.title = 'New slide'; add.setAttribute('aria-label', 'Add slide');
+  add.onclick = () => { page = doc.pages.length - 1; C.slide[2](); $('list').querySelector('.th.on')?.scrollIntoView({ block: 'nearest' }); };
+  $('list').append(add);
 }
 
 function countWords() {
@@ -1004,7 +1038,7 @@ const C = {
     txt({ text: '• Point 1\n• Point 2\n• Point 3', x: doc.w * 0.06, y: 120, w: doc.w * 0.88, h: doc.h - 160, size: 26 })
   ])],
   dups: ['Duplicate Slide', 'control_point_duplicate', () => layout(JSON.parse(JSON.stringify(objs())), doc.bgs?.[page] ?? null, doc.bgh?.[page] ?? null)],
-  dels: ['Delete Slide', 'delete_sweep', () => { if (doc.pages.length > 1 && confirm('Delete this slide?')) change(() => { doc.bgs?.splice(page, 1); doc.bgh?.splice(page, 1); doc.hfOff?.splice(page, 1); doc.pages.splice(page, 1); sel = null; }); }],
+  dels: ['Delete Slide', 'delete_sweep', () => { if (doc.pages.length > 1 && confirm('Delete this slide?')) change(() => { doc.bgs?.splice(page, 1); doc.bgh?.splice(page, 1); doc.hfOff?.splice(page, 1); doc.notes?.splice(page, 1); doc.pages.splice(page, 1); sel = null; }); }],
   wide: ['16:9 Widescreen', 'aspect_ratio', () => change(() => { doc.w = 960; doc.h = 540; })],
   a4: ['A4 Document', 'description', () => change(() => { doc.w = 794; doc.h = 1122; })],
   tdark: ['Dark Theme', 'dark_mode', () => change(() => { doc.bg = '#1e1e2e'; doc.bgs = []; doc.bgh = []; doc.pages.flat().forEach(o => { if (o.type === 'text') o.color = '#ffffff'; }); })],
@@ -1029,6 +1063,49 @@ const C = {
   C[i] = [n, ic, () => add({ type: i, w: 160, h: 140 })];
 });
 
+const moveSlide = d => { const to = page + d; if (to < 0 || to >= doc.pages.length) return; change(() => {
+  for (const k of ['bgs', 'bgh', 'hfOff', 'notes']) { const a = doc.pages.map((_, i) => doc[k]?.[i] ?? null); [a[page], a[to]] = [a[to], a[page]]; doc[k] = a; }
+  [doc.pages[page], doc.pages[to]] = [doc.pages[to], doc.pages[page]]; page = to; sel = null; }); };
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+let mode = pref('os_mode') || 'light', acc = pref('os_acc') || 'device';
+const sys = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const root = document.documentElement;
+  root.dataset.mode = mode === 'auto' ? (sys.matches ? 'dark' : 'light') : mode;
+  const c = acc === 'device' ? (window.Android && Android.accent ? Android.accent() : '') : acc;
+  root.style.setProperty('--acc', c || '#0b57d0');
+}
+sys.addEventListener('change', applyTheme); applyTheme();
+function themeMenu() {
+  const p = $('pop');
+  const item = (icon, label, on, f) => { const b = document.createElement('button'); b.append(ico(icon), label + (on ? ' ✓' : '')); b.onclick = () => { f(); applyTheme(); p.hidden = true; }; return b; };
+  p.replaceChildren(
+    ...[['auto', 'Auto (system)'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => item('contrast', l, mode === v, () => pref('os_mode', mode = v))),
+    ...[['device', 'Wallpaper color'], ['#0b57d0', 'Blue'], ['#7b3fe4', 'Purple'], ['#0f7b4f', 'Green'], ['#c2410c', 'Orange']].map(([v, l]) => item('palette', l, acc === v, () => pref('os_acc', acc = v))));
+  p.dataset.n = 'theme'; p.hidden = false; p.style.top = '52px'; p.style.left = Math.max(4, innerWidth - p.offsetWidth - 8) + 'px'; p.style.maxHeight = (innerHeight - 64) + 'px';
+}
+function editNotes() {
+  const d = document.createElement('dialog'); d.id = 'nd';
+  d.innerHTML = '<b>Speaker notes</b><textarea></textarea><button>Done</button>';
+  const t = d.querySelector('textarea'); t.value = doc.notes?.[page] || '';
+  d.querySelector('button').onclick = () => d.close();
+  d.onclose = () => { if (t.value !== (doc.notes?.[page] || '')) change(() => setAt('notes', page, t.value)); d.remove(); };
+  document.body.append(d); d.showModal();
+}
+Object.assign(C, {
+  sup: ['Move Slide Up', 'arrow_upward', () => moveSlide(-1)],
+  sdown: ['Move Slide Down', 'arrow_downward', () => moveSlide(1)],
+  notes: ['Speaker Notes', 'sticky_note_2', editNotes],
+  theme: ['App Theme', 'palette', themeMenu]
+});
+const tb = document.createElement('button'); tb.title = 'App Theme'; tb.append(ico('palette')); tb.onclick = themeMenu; $('save-top').before(tb);
+let swipeX = null, swiped = false;
+$('show').addEventListener('pointerdown', e => { swipeX = e.clientX; swiped = false; });
+$('show').addEventListener('pointerup', e => { if (swipeX !== null && Math.abs(e.clientX - swipeX) > 50) { swiped = true; next(e.clientX < swipeX ? 1 : -1); } swipeX = null; });
+$('show').addEventListener('click', e => { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
+$('show').style.touchAction = 'none';
+window.appBack = () => { if ($('show').hidden) return false; $('show').hidden = true; return true; };
+
 const ico = name => {
   const sp = document.createElement('span'); sp.className = 'material-symbols-outlined'; sp.textContent = name; return sp;
 };
@@ -1036,10 +1113,10 @@ const ico = name => {
 const menus = {
   File: 'new open save pdf',
   Edit: 'undo redo cut copy paste dup del pick apply replace',
-  View: 'zin zout fit grid gsnap sorter',
+  View: 'zin zout fit grid gsnap sorter theme',
   Insert: 'text image table rect circle tri star arrow bubble line date snum footer',
   Format: 'bold italic underline strike hl left center right justify bul numl upper lower space',
-  Slide: 'slide title content dups dels wide a4 tlight tdark tblue',
+  Slide: 'slide title content dups dels sup sdown notes wide a4 tlight tdark tblue',
   Arrange: 'front back mid rl rr fh fv shadow border round lock',
   'Slide Show': 'start here auto trfade trpush trzoom'
 };
@@ -1184,12 +1261,46 @@ async function useFont(name, data) {
   const face = new FontFace(name, data); await face.load(); document.fonts.add(face);
   if (!mine.has(name)) { mine.add(name); $('font').add(new Option(name, name)); }
 }
+// ZIP ke andar se saari font files nikalta hai (central directory padhkar)
+async function unzipFonts(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf), out = [];
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('bad zip');
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), off = v.getUint32(p + 42, true);
+    const path = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (!/\.(ttf|otf|woff2?)$/i.test(path) || /(^|\/)(__MACOSX\/|\._)/.test(path)) continue;
+    try {
+      const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+      let data = buf.slice(start, start + size);
+      if (method === 8) data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      else if (method !== 0) continue;
+      out.push([path.split('/').pop(), data]);
+    } catch (err) {}
+  }
+  return out;
+}
+// Ek ya kai font files, ya ZIP; pehle font ka naam return karta hai
 async function uploadFont(input) {
-  const f = input.files[0]; input.value = ''; if (!f) return null;
-  const name = f.name.replace(/\.\w+$/, '').replace(/["'\\]/g, ''), data = await f.arrayBuffer();
-  try { await useFont(name, data); } catch (e) { alert('Could not load font file'); return null; }
-  try { (await fontDb()).transaction('f', 'readwrite').objectStore('f').put(data, name); } catch (e) {}
-  return name;
+  const files = [...input.files]; input.value = ''; if (!files.length) return null;
+  let first = null, ok = 0, bad = 0;
+  for (const f of files) {
+    let list;
+    try { const data = await f.arrayBuffer(); list = /\.zip$/i.test(f.name) ? await unzipFonts(data) : [[f.name, data]]; }
+    catch (e) { bad++; continue; }
+    for (const [file, data] of list) {
+      const name = file.replace(/\.\w+$/, '').replace(/["'\\]/g, '');
+      try { await useFont(name, data); } catch (e) { bad++; continue; }
+      first = first || name; ok++;
+      try { (await fontDb()).transaction('f', 'readwrite').objectStore('f').put(data, name); } catch (e) {}
+    }
+  }
+  alert(ok ? `${ok} font add ho gaye` + (bad ? `, ${bad} load nahi hue` : '') : 'Koi font load nahi hua');
+  if (ok) render();
+  return first;
 }
 fontDb().then(db => {
   const q = db.transaction('f').objectStore('f').openCursor();
