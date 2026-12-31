@@ -794,7 +794,7 @@ function draw(p, k, edit) {
   if (edit && doc.pages[p].length === 0) {
     const h = document.createElement('div');
     h.className = 'empty-hint';
-    h.innerHTML = '<span class="material-symbols-outlined" style="font-size:44px;opacity:0.4">add_circle</span><div>Tap <b>Text Box</b> or <b>Image</b> above to start</div>';
+    h.innerHTML = '<span class="material-symbols-outlined" style="font-size:44px;opacity:0.4">add_circle</span><div>Tap to type</div>';
     pg.appendChild(h);
   }
 
@@ -1946,6 +1946,160 @@ html[data-mode] #area { background: var(--low) !important; }
     $('fl').scrollTop = scroll;
   };
 
+  render();
+})();
+</script>
+<!-- Upgrade 1: search, preview, dark theme, custom font size, no footer -->
+<style>
+#status{display:none!important}
+#cmd-modal{background:#0008!important;backdrop-filter:blur(8px)}
+#cmd-modal>*{background:#1c1f26b3!important;backdrop-filter:blur(24px);border:1px solid #fff3;color:#fff}
+#pv{position:fixed;inset:0;z-index:999;background:#000;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+#pv>div{flex:0 0 100%;display:grid;place-items:center;scroll-snap-align:center;pointer-events:none}
+#pv-x{position:fixed;top:12px;right:12px;z-index:1000;padding:8px 14px}
+</style>
+<script>
+(() => {
+  mode = 'dark'; pref('os_mode', 'dark'); applyTheme();
+
+  function preview() {
+    const v = document.createElement('div'); v.id = 'pv';
+    const k = Math.min(innerWidth / doc.w, innerHeight / doc.h) * .94;
+    doc.pages.forEach((_, i) => { const d = document.createElement('div'); d.append(box(i, k, false)); v.append(d); });
+    const x = document.createElement('button'); x.id = 'pv-x'; x.textContent = 'Close';
+    x.onclick = () => { v.remove(); x.remove(); };
+    document.body.append(v, x);
+  }
+
+  function themeOnly() {
+    const p = $('pop');
+    p.replaceChildren(...[['#0b57d0','Blue'],['#7b3fe4','Purple'],['#0f7b4f','Green'],['#c2410c','Orange']].map(([v, l]) => {
+      const b = document.createElement('button'); b.append(ico('palette'), l + (acc === v ? ' ✓' : ''));
+      b.onclick = () => { pref('os_acc', acc = v); applyTheme(); p.hidden = true; }; return b;
+    }));
+    p.dataset.n = 'theme'; p.hidden = false; p.style.top = '52px'; p.style.left = '8px';
+  }
+  C.theme = ['App Theme', 'palette', themeOnly];
+  const old = document.querySelector('button[title="App Theme"]'); if (old) old.remove();
+
+  function customSize() {
+    const o = cur(); if (o?.type !== 'text') return alert('Pehle text select karein');
+    const n = +prompt('Font size (1-999):', o.size || 24);
+    if (n >= 1 && n <= 999) change(() => o.size = n);
+  }
+  const cs = document.createElement('button'); cs.textContent = 'Size…'; cs.onclick = customSize; $('sbtn').after(cs);
+
+  C.preview = ['Preview (swipe)', 'menu_book', preview];
+  C.csize = ['Custom font size', 'format_size', customSize];
+  C.zin = ['Zoom in', 'add', () => $('st-zin').click()];
+  C.zout = ['Zoom out', 'remove', () => $('st-zout').click()];
+  C.zfit = ['Fit to screen', 'fit_screen', () => $('st-fit').click()];
+
+  const base = renderCmd;
+  renderCmd = q => {
+    base(q);
+    if (!q) return;
+    [...$('font').options].filter(f => f.text.toLowerCase().includes(q.toLowerCase())).forEach(f => {
+      const b = document.createElement('button'); b.append(ico('font_download'), 'Font: ' + f.text);
+      b.onclick = () => { openCmd(false); $('font').value = f.value; $('font').dispatchEvent(new Event('change')); };
+      $('cmd-list').append(b);
+    });
+  };
+
+  const s = $('present-top'); s.title = 'Search'; s.replaceChildren(ico('search'));
+  s.onclick = () => openCmd(true);
+})();
+</script>
+<!-- Upgrade 2: tap to type, auto page -->
+<script>
+(() => {
+  const M = () => Math.round(doc.w * .08);
+  const newBody = text => ({ ...txt({ text, size: 24 }), body: true, x: M(), y: M(), w: doc.w - 2 * M(), h: doc.h - 2 * M() });
+  const style = el => Object.assign(el.style, { display: 'block', overflow: 'hidden', textAlign: el.style.textAlign || 'left', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' });
+
+  const baseDraw = draw;
+  draw = (p, k, edit) => {
+    const pg = baseDraw(p, k, edit), els = pg.querySelectorAll('.o');
+    (doc.pages[p] || []).forEach((o, i) => {
+      const el = els[i]; if (!o.body || !el) return;
+      el.classList.remove('t', 'sel'); el.classList.add('body'); el.onpointerdown = null;
+      el.querySelectorAll('.h,.move-tag').forEach(x => x.remove());
+      o.h = doc.h - 2 * M(); el.style.height = o.h + 'px'; style(el);
+    });
+    if ((doc.pages[p] || []).some(o => o.body)) pg.querySelector('.empty-hint')?.remove();
+    return pg;
+  };
+
+  function editBody() {
+    const i = doc.pages[page].findIndex(o => o.body); if (i < 0) return;
+    sel = i; render();
+    const el = $('wrap').querySelector(`.o[data-idx="${i}"]`), o = doc.pages[page][i];
+    if (!el) return;
+    editLive(el, o); style(el);
+    const save = el.oninput;
+    el.oninput = () => { save(); flow(el, o); };
+    return el;
+  }
+
+  function flow(el, o) {
+    if (el.scrollHeight <= el.clientHeight + 1) return;
+    const full = el.innerText;
+    let lo = 1, hi = full.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2); el.textContent = full.slice(0, mid);
+      if (el.scrollHeight <= el.clientHeight + 1) lo = mid; else hi = mid - 1;
+    }
+    const sp = Math.max(full.lastIndexOf(' ', lo), full.lastIndexOf('\n', lo));
+    const cut = sp > 0 ? sp + 1 : lo;
+    el.oninput = el.onblur = null;
+    o.text = full.slice(0, cut);
+    const tail = full.slice(cut), n = page + 1;
+    let next = doc.pages[n]?.find(x => x.body);
+    if (next) next.text = tail + next.text;
+    else {
+      slideInsert(n, doc.bgs?.[page] || null, null);
+      next = { ...o, text: tail }; doc.pages.splice(n, 0, [next]);
+    }
+    store(); page = n;
+    const ne = editBody(); if (ne) flow(ne, next);
+  }
+
+  document.head.insertAdjacentHTML('beforeend', '<style>.o.body,.o.body:focus{outline:none!important;border:0;caret-color:#1a73e8;cursor:text}</style>');
+
+  const startType = () => {
+    if (!doc.pages[page].some(o => o.body)) { snap(); doc.pages[page].unshift(newBody('')); store(); }
+    editBody();
+  };
+  C.text = ['Text', 'title', startType];
+  document.querySelectorAll('button[title="Text Box"]').forEach(b => { b.title = 'Text'; b.onclick = startType; });
+
+  function objPop(i, x, y) {
+    sel = i; render();
+    const p = $('pop'), o = doc.pages[page][i];
+    const item = (icon, label, f) => { const b = document.createElement('button'); b.append(ico(icon), label); b.onclick = () => { p.hidden = true; f(); }; return b; };
+    const list = [
+      item('content_copy', 'Duplicate', () => change(() => { doc.pages[page].push({ ...JSON.parse(JSON.stringify(o)), x: o.x + 20, y: o.y + 20 }); sel = doc.pages[page].length - 1; })),
+      item('flip_to_front', 'Front', () => change(() => { doc.pages[page].push(...doc.pages[page].splice(i, 1)); sel = doc.pages[page].length - 1; })),
+      item('delete', 'Delete', () => change(() => { doc.pages[page].splice(i, 1); sel = null; }))
+    ];
+    if (o.type === 'text' && !o.lock) list.unshift(item('edit', 'Edit text', () => { const el = $('wrap').querySelector(`.o[data-idx="${i}"]`); if (el) editLive(el, o); }));
+    p.replaceChildren(...list); p.dataset.n = 'obj'; p.hidden = false;
+    p.style.maxHeight = '60vh';
+    p.style.left = Math.max(4, Math.min(x, innerWidth - p.offsetWidth - 4)) + 'px';
+    p.style.top = Math.max(4, Math.min(y + 12, innerHeight - p.offsetHeight - 4)) + 'px';
+  }
+
+  let down = null;
+  const w = $('wrap');
+  w.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, o: e.target.closest('.o'), h: e.target.closest('.h') }; }, true);
+  w.addEventListener('pointerup', e => {
+    const d = down; down = null;
+    if (!d || d.h || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
+    const i = d.o ? +d.o.dataset.idx : -1, hit = doc.pages[page][i];
+    if (d.o?.isContentEditable) return;
+    if (hit && !hit.body) setTimeout(() => objPop(i, e.clientX, e.clientY), 50);
+    else if (!isEditing) setTimeout(startType, 0);
+  }, true);
   render();
 })();
 </script>
