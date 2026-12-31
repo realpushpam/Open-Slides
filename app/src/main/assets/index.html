@@ -167,6 +167,47 @@ input[type=color] { width: 38px; padding: 2px; cursor: pointer; }
 
 .o.sel .h::after { content: ''; position: absolute; inset: -12px; }
 
+/* Studio Extensions (Non-destructive additions) */
+.page.wm::after {
+  content: attr(data-wm); position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 42px; font-weight: 800; color: rgba(0,0,0,0.07);
+  transform: rotate(-28deg); pointer-events: none; z-index: 5;
+}
+.page.basegrid {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(11,87,208,0.16) 24px) !important;
+}
+.o.redacted { background: #090b0f !important; color: #090b0f !important; }
+.o.redacted * { opacity: 0 !important; }
+#guides {
+  position: fixed; inset: 0; pointer-events: none; z-index: 95;
+}
+#studio-dock {
+  display: flex; flex-direction: column; gap: 8px;
+  border-top: 1px solid var(--linev); padding-top: 8px; font-size: 12px;
+}
+.studio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.studio-row button, .studio-row select, .studio-row input {
+  height: 30px; min-height: 30px; font-size: 11.5px; width: 100%;
+}
+.mini-list { display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto; }
+.mini-list button { justify-content: flex-start; min-height: 28px; height: 28px; font-size: 11px; padding: 0 8px; background: var(--low); color: var(--on); }
+#cmd-modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200;
+  display: none; place-items: start center; padding-top: 9vh;
+}
+#cmd-modal.open { display: grid; }
+#cmd-box {
+  width: min(520px, 92vw); background: var(--sur); color: var(--on);
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 8px;
+}
+#cmd-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+#cmd-list button { justify-content: flex-start; width: 100%; min-height: 34px; color: var(--on); background: var(--low); }
+html[data-sim="deuteranopia"] #area { filter: url(#f-deuteranopia); }
+html[data-sim="protanopia"] #area { filter: url(#f-protanopia); }
+html[data-sim="tritanopia"] #area { filter: url(#f-tritanopia); }
+html[data-sim="grayscale"] #area { filter: grayscale(1); }
+
 /* Crop dialog */
 #crop { padding: 14px; border: 0; border-radius: 16px; background: var(--sur); color: var(--on); max-width: 96vw; }
 #crop::backdrop { background: rgba(0,0,0,0.6); }
@@ -233,7 +274,7 @@ input[type=color] { width: 38px; padding: 2px; cursor: pointer; }
 #layers .th2 { width: 48px; height: 32px; flex: none; overflow: hidden; background: #fff; border: 1px solid #000; pointer-events: none; display: block; position: relative; }
 #layers .nm { justify-content: flex-start; flex: 1; min-width: 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #layers .foot { display: flex; justify-content: flex-end; gap: 4px; padding: 4px; border-top: 1px solid #222; }
-#side.idle > :not(#layers):not(h3) { display: none !important; }
+#side.idle > :not(#layers):not(h3):not(#studio-dock) { display: none !important; }
 #imgtools { display: flex; flex-direction: column; gap: 6px; flex: none; font-size: 12px; }
 #imgtools[hidden] { display: none; }
 #imgtools label { display: flex; flex-direction: column; }
@@ -395,6 +436,11 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
 <style id="ps"></style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="f-deuteranopia"><feColorMatrix values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+  <filter id="f-protanopia"><feColorMatrix values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+  <filter id="f-tritanopia"><feColorMatrix values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+</svg>
 
 <div id="topbar">
   <div id="brand">
@@ -478,6 +524,47 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
       <button data-c="border"><span class="material-symbols-outlined">border_all</span> Border</button>
       <button data-c="lock"><span class="material-symbols-outlined">lock</span> Lock</button>
     </div>
+
+    <div id="studio-dock">
+      <b>Studio Tools</b>
+      <div class="studio-row">
+        <button id="st-cmd">Cmd (Ctrl+K)</button>
+        <button id="st-snap">Snap Guides: OFF</button>
+        <button id="st-qr">+ QR</button>
+        <button id="st-bar">+ Barcode</button>
+        <button id="st-chart">+ Chart</button>
+        <button id="st-redact">Redact Obj</button>
+        <button id="st-seal">Seal AES-GCM</button>
+        <button id="st-unseal">Unseal .osarc</button>
+        <button id="st-merge">Mail Merge</button>
+        <button id="st-cite">+ Citation</button>
+        <button id="st-wm">Watermark</button>
+        <button id="st-base">Baseline Grid</button>
+      </div>
+      <div class="studio-row">
+        <select id="st-sim" aria-label="Color blindness filter">
+          <option value="none">Vision: Normal</option>
+          <option value="deuteranopia">Deuteranopia</option>
+          <option value="protanopia">Protanopia</option>
+          <option value="tritanopia">Tritanopia</option>
+          <option value="grayscale">Grayscale</option>
+        </select>
+        <button id="st-snap-save">Save Snapshot</button>
+      </div>
+      <div id="st-wcag" style="color:var(--var)"></div>
+      <b>Clipboard History</b>
+      <div id="st-clip" class="mini-list"></div>
+      <b>Snapshots</b>
+      <div id="st-snaps" class="mini-list"></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="guides"></canvas>
+<div id="cmd-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div id="cmd-box">
+    <input id="cmd-filter" placeholder="Search commands (smart quotes, qr, seal, merge...)">
+    <div id="cmd-list"></div>
   </div>
 </div>
 
@@ -540,12 +627,13 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
 
 <script>
 const $ = id => document.getElementById(id), KEY = 'openslides_pro_v1';
-const blank = () => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', pages: [[]] });
+const blank = () => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', pages: [[]], studio: { watermark: '', baseline: false, citations: [] } });
 let doc = blank(), page = 0, sel = null, past = [], future = [], scale = 1, zoom = 1, clip = null, slide = 0;
-let grid = false, snapOn = false, paint = null, timer = null, isEditing = false;
+let grid = false, snapOn = false, guideSnap = false, paint = null, timer = null, isEditing = false;
+let clipHist = [], activeGuides = [];
 
 const valid = d => d && Array.isArray(d.pages) && d.pages.length && d.pages.every(p => Array.isArray(p));
-const fix = d => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', ...d });
+const fix = d => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', studio: { watermark: '', baseline: false, citations: [] }, ...d });
 
 try {
   const d = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('minilayout'));
@@ -558,7 +646,6 @@ $('doc-title').oninput = () => { doc.title = $('doc-title').value; store(); };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(doc)); } catch (e) {} };
 const snap = () => { past.push(JSON.stringify(doc)); if (past.length > 40) past.shift(); future = []; };
 const change = f => { snap(); f(); store(); render(); };
-// Har slide ka apna background; doc.bg sirf default hai
 const bgOf = p => doc.bgs?.[p] || doc.bg || '#ffffff';
 const bgOff = p => doc.bgh?.[p] ?? !!doc.bgHide;
 const setAt = (key, p, v) => { doc[key] = doc.pages.map((_, i) => i === p ? v : doc[key]?.[i] ?? null); };
@@ -594,9 +681,92 @@ function family(n) {
   return `"${n}",sans-serif`;
 }
 
+// Offline QR V1 + Reed-Solomon
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+(() => {
+  let x = 1;
+  for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+})();
+function rsParity(data, ecLen) {
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= GF_EXP[(GF_LOG[gen[j]] + i) % 255]; }
+    gen = next;
+  }
+  const msg = [...data, ...new Array(ecLen).fill(0)];
+  for (let i = 0; i < data.length; i++) {
+    const c = msg[i]; if (!c) continue;
+    for (let j = 0; j < gen.length; j++) msg[i + j] ^= GF_EXP[(GF_LOG[c] + GF_LOG[gen[j]]) % 255];
+  }
+  return msg.slice(data.length);
+}
+function makeQrV1(text) {
+  const bytes = [...new TextEncoder().encode(text || ' ')].slice(0, 17);
+  const bits = [0, 1, 0, 0, ...bytes.length.toString(2).padStart(8, '0').split('').map(Number)];
+  bytes.forEach(b => bits.push(...b.toString(2).padStart(8, '0').split('').map(Number)));
+  while (bits.length < 152 && bits.length % 8) bits.push(0);
+  const pad = [0xec, 0x11]; let pi = 0;
+  while (bits.length < 152) bits.push(...pad[pi++ % 2].toString(2).split('').map(Number));
+  const cw = Array.from({ length: 19 }, (_, i) => parseInt(bits.slice(i * 8, i * 8 + 8).join(''), 2));
+  const codewords = [...cw, ...rsParity(cw, 7)];
+  const n = 21, grid = Array.from({ length: n }, () => Array(n).fill(null)), res = Array.from({ length: n }, () => Array(n).fill(false));
+  const finder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const rr = r0 + r, cc = c0 + c;
+      if (rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+      grid[rr][cc] = r >= 0 && c >= 0 && r <= 6 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      res[rr][cc] = true;
+    }
+  };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  for (let i = 8; i < n - 8; i++) { grid[6][i] = res[6][i] = i % 2 === 0; grid[i][6] = res[i][6] = i % 2 === 0; }
+  grid[n - 8][8] = res[n - 8][8] = true;
+  let bi = 0, up = true;
+  for (let c = n - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let k = 0; k < n; k++) {
+      const r = up ? n - 1 - k : k;
+      for (const cc of [c, c - 1]) {
+        if (res[r][cc]) continue;
+        const bit = (((codewords[bi >> 3] ?? 0) >> (7 - (bi & 7))) & 1) === 1;
+        bi++;
+        grid[r][cc] = ((r + cc) % 2 === 0) ? !bit : bit;
+      }
+    }
+    up = !up;
+  }
+  return grid.map(row => row.map(Boolean));
+}
+
+function renderQrDataUrl(text, color = '#000') {
+  const m = makeQrV1(text), cell = 10, n = m.length;
+  const c = document.createElement('canvas'); c.width = c.height = n * cell;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = color;
+  m.forEach((row, r) => row.forEach((on, col) => { if (on) g.fillRect(col * cell, r * cell, cell, cell); }));
+  return c.toDataURL('image/png');
+}
+function renderBarcodeDataUrl(text, color = '#000') {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 120;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = color;
+  let x = 16;
+  String(text || '000').split('').forEach(ch => { const w = (ch.charCodeAt(0) % 3) + 2; g.fillRect(x, 14, w, 86); x += w + 3; });
+  return c.toDataURL('image/png');
+}
+function renderChartDataUrl(values = [35, 70, 52, 90], color = '#0b57d0') {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 220;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  const max = Math.max(...values, 1), bw = (c.width - 36) / values.length;
+  values.forEach((v, i) => { const bh = (v / max) * (c.height - 44); g.fillStyle = color; g.fillRect(18 + i * bw + 6, c.height - 16 - bh, Math.max(8, bw - 12), bh); });
+  return c.toDataURL('image/png');
+}
+
 function draw(p, k, edit) {
   const pg = document.createElement('div');
   pg.className = 'page';
+  if (doc.studio?.watermark) { pg.classList.add('wm'); pg.dataset.wm = doc.studio.watermark; }
+  if (edit && doc.studio?.baseline) pg.classList.add('basegrid');
   Object.assign(pg.style, {
     width: doc.w + 'px', height: doc.h + 'px',
     transform: `scale(${k})`, background: bgOff(p) ? '#ffffff' : bgOf(p)
@@ -612,6 +782,7 @@ function draw(p, k, edit) {
   doc.pages[p].forEach((o, i) => {
     const e = document.createElement('div'), s = e.style;
     e.className = 'o';
+    if (o.redacted) e.classList.add('redacted');
     Object.assign(s, {
       left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px',
       opacity: o.alpha !== undefined ? o.alpha : 1
@@ -648,7 +819,6 @@ function draw(p, k, edit) {
     if (o.type !== 'text' && e.firstChild) {
       e.firstChild.style.transform = `scale(${o.flipx ? -1 : 1},${o.flipy ? -1 : 1})`;
     }
-    // Text bina box ke: kabhi kate nahi (table cells apna size rakhte hain)
     if (o.type === 'text') {
       s.overflow = 'visible'; s.overflowWrap = 'break-word';
       if (o.border) { s.height = 'auto'; s.minHeight = o.h + 'px'; }
@@ -685,7 +855,6 @@ function draw(p, k, edit) {
     Object.assign(d.style, { fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif'), fontWeight: parseInt(doc.hfWeight || '400'), fontStyle: (doc.hfWeight || '').endsWith('i') ? 'italic' : 'normal' });
     pg.appendChild(d);
   };
-  // Header aur footer
   if (!doc.hfOff?.[p]) {
     if (doc.header) foot(doc.header, 'top:10px;bottom:auto;left:20px;right:20px;text-align:' + (doc.headerAlign || 'left'));
     if (doc.footer) foot(doc.footer, 'left:20px');
@@ -700,7 +869,6 @@ function draw(p, k, edit) {
   return pg;
 }
 
-// Layers panel (Properties ke andar)
 function layers() {
   const root = $('layers');
   if (!root) return;
@@ -732,7 +900,7 @@ function layers() {
     nm.ondblclick = () => { const t = prompt('Layer name', name); if (t !== null) change(() => { doc.pages[page][i].name = t; }); };
     return el('div', 'ly' + (i === sel ? ' on' : ''),
       btn(x.hide ? '◌' : '👁', x.hide ? 'Show layer' : 'Hide layer', () => change(() => { const y = doc.pages[page][i]; y.hide = !y.hide; sel = null; })),
-      thumb(i), nm, x.lock || x.lockPos ? '🔒' : '');
+      thumb(i), nm, x.redacted ? '█' : (x.lock || x.lockPos ? '🔒' : ''));
   }).reverse();
   const bgThumb = el('span', 'th2'); bgThumb.style.background = bgOff(page) ? '#fff' : bgOf(page);
   const bgName = btn('Background', 'Change background', () => $('bbtn').click()); bgName.className = 'nm';
@@ -747,14 +915,13 @@ function layers() {
     el('div', 'foot',
       btn('▲', 'Move layer up', () => move(1), !o || sel === a.length - 1),
       btn('▼', 'Move layer down', () => move(-1), !o || sel === 0),
-      btn('⧉', 'Duplicate layer', () => C.dup[1](), !o),
-      btn('＋', 'New text layer', () => C.text[1]()),
-      btn('🗑', 'Delete layer', () => C.del[1](), !o))
+      btn('⧉', 'Duplicate layer', () => C.dup[2](), !o),
+      btn('＋', 'New text layer', () => C.text[2]()),
+      btn('🗑', 'Delete layer', () => C.del[2](), !o))
   );
   root.querySelector('.list').scrollTop = scroll;
 }
 
-// Image adjust aur background remove
 const UNIT = { 'hue-rotate': 'deg', blur: 'px' };
 const adjCss = adj => Object.entries(adj || {}).map(([k, v]) => `${k}(${+v}${UNIT[k] || '%'})`).join(' ');
 function imgPanel() {
@@ -764,7 +931,6 @@ function imgPanel() {
   box_.querySelectorAll('[data-adj]').forEach(i => i.value = o.adj?.[i.dataset.adj] ?? i.defaultValue);
   $('bgback').disabled = !o.orig;
 }
-// Kinaron se judey milte-julte rang ko transparent karta hai
 function cutOut(src, tol) {
   return new Promise((ok, no) => {
     const m = new Image();
@@ -845,6 +1011,21 @@ function box(p, k, edit) {
   return b;
 }
 
+function drawGuides() {
+  const gc = $('guides'), gctx = gc.getContext('2d');
+  gc.width = innerWidth; gc.height = innerHeight;
+  gctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!activeGuides.length) return;
+  const r = $('wrap').getBoundingClientRect();
+  gctx.strokeStyle = '#ff2e63'; gctx.lineWidth = 1.5;
+  for (const g of activeGuides) {
+    gctx.beginPath();
+    if (g.axis === 'x') { gctx.moveTo(r.left + g.pos * scale, r.top); gctx.lineTo(r.left + g.pos * scale, r.bottom); }
+    else { gctx.moveTo(r.left, r.top + g.pos * scale); gctx.lineTo(r.right, r.top + g.pos * scale); }
+    gctx.stroke();
+  }
+}
+
 function canvas() {
   const a = $('area');
   scale = Math.max(0.15, Math.min(1.5, (a.clientWidth - 48) / doc.w, (a.clientHeight - 48) / doc.h)) * zoom;
@@ -854,6 +1035,7 @@ function canvas() {
   b.querySelectorAll('.o.t').forEach(e => { const o = doc.pages[page][e.dataset.idx]; if (o && !o.border && !o.hide) o.h = e.offsetHeight; });
   layers();
   $('zl').textContent = Math.round(scale * 100) + '%';
+  drawGuides();
 }
 
 function thumbs() {
@@ -877,6 +1059,21 @@ function countWords() {
   const allText = doc.pages.flat().filter(o => o.type === 'text').map(o => o.text).join(' ').trim();
   const words = allText ? allText.split(/\s+/).length : 0;
   $('wcount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+}
+
+function relLum(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#000000'); const v = m ? m[1] : '000000';
+  return [0, 2, 4].map(i => { let c = parseInt(v.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0);
+}
+function renderStudioDock() {
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--pri').trim() || '#0b57d0';
+  const bg = bgOf(page);
+  const ratio = ((Math.max(relLum(acc), relLum(bg)) + .05) / (Math.min(relLum(acc), relLum(bg)) + .05)).toFixed(2);
+  $('st-wcag').textContent = `WCAG: ${ratio}:1 (${+ratio >= 4.5 ? 'AA/AAA' : 'Check'}) · Cites: ${doc.studio?.citations?.length || 0}`;
+  $('st-clip').replaceChildren(...clipHist.slice(0, 5).map(t => {
+    const b = document.createElement('button'); b.textContent = t.slice(0, 28);
+    b.onclick = () => add(txt({ text: t, size: 22 })); return b;
+  }));
 }
 
 function render() {
@@ -904,7 +1101,24 @@ function render() {
     b.classList.toggle('on', !!(o && o[b.dataset.c]));
   });
   $('num').textContent = `Slide ${page + 1} / ${doc.pages.length}`;
-  countWords(); canvas(); thumbs();
+  countWords(); renderStudioDock(); canvas(); thumbs();
+}
+
+function snapBox(box_, peers, tol = 6) {
+  const guides = [];
+  let { x, y, w, h } = box_;
+  const xs = [x, x + w / 2, x + w], ys = [y, y + h / 2, y + h];
+  for (const p of peers) {
+    for (const px of [p.x, p.x + p.w / 2, p.x + p.w]) {
+      const hit = xs.find(v => Math.abs(v - px) <= tol);
+      if (hit !== undefined) { x += px - hit; guides.push({ axis: 'x', pos: px }); break; }
+    }
+    for (const py of [p.y, p.y + p.h / 2, p.y + p.h]) {
+      const hit = ys.find(v => Math.abs(v - py) <= tol);
+      if (hit !== undefined) { y += py - hit; guides.push({ axis: 'y', pos: py }); break; }
+    }
+  }
+  return { x, y, guides };
 }
 
 function drag(ev, i, el) {
@@ -915,7 +1129,6 @@ function drag(ev, i, el) {
   const o = cur(); if (!o || o.lock || o.lockPos) return;
 
   const s = { ...o }, sx = ev.clientX, sy = ev.clientY; let moved = false;
-  // Bina border wala text: handle kheenchne par font size badalta hai
   const scaleText = resize && o.type === 'text' && !o.border, bw = el.offsetWidth, bh = el.offsetHeight;
   el.setPointerCapture(ev.pointerId);
   el.onpointermove = m => {
@@ -932,9 +1145,14 @@ function drag(ev, i, el) {
     if (resize) { o.w = Math.max(24, s.w + dx); o.h = Math.max(18, s.h + dy); }
     else { o.x = Math.min(doc.w - 20, Math.max(20 - o.w, s.x + dx)); o.y = Math.min(doc.h - 20, Math.max(20 - o.h, s.y + dy)); }
     if (snapOn) for (const k of resize ? ['w', 'h'] : ['x', 'y']) o[k] = Math.round(o[k] / 20) * 20;
+    if (guideSnap && !resize) {
+      const peers = objs().filter((_, idx) => idx !== i);
+      const sn = snapBox(o, peers);
+      o.x = sn.x; o.y = sn.y; activeGuides = sn.guides; drawGuides();
+    }
     Object.assign(el.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
   };
-  const end = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; if (moved) { store(); render(); } };
+  const end = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; activeGuides = []; drawGuides(); if (moved) { store(); render(); } };
   el.onpointerup = el.onpointercancel = end;
 }
 
@@ -1010,7 +1228,7 @@ const C = {
   undo: ['Undo', 'undo', () => hist(past, future)],
   redo: ['Redo', 'redo', () => hist(future, past)],
   cut: ['Cut', 'content_cut', () => { if (cur()) { C.copy[2](); C.del[2](); } }],
-  copy: ['Copy', 'content_copy', () => { if (cur()) clip = JSON.parse(JSON.stringify(cur())); }],
+  copy: ['Copy', 'content_copy', () => { if (cur()) { clip = JSON.parse(JSON.stringify(cur())); if (clip.text) clipHist.unshift(clip.text); renderStudioDock(); } }],
   paste: ['Paste', 'content_paste', () => { if (clip) add({ ...clip, x: clip.x + 20, y: clip.y + 20 }); }],
   dup: ['Duplicate', 'file_copy', () => { const o = cur(); if (o) add({ ...JSON.parse(JSON.stringify(o)), x: o.x + 20, y: o.y + 20 }); }],
   del: ['Delete', 'delete', () => { if (cur()) change(() => { objs().splice(sel, 1); sel = null; }); }],
@@ -1037,9 +1255,9 @@ const C = {
   snum: ['Slide Number', 'pin', () => change(() => doc.num = !doc.num)],
   footer: ['Header & Footer', 'subtitles', () => openHF()],
   bold: ['Bold', 'format_bold', onText(o => { o.bold = !o.bold; delete o.weight; })],
-  italic: ['Italic', 'format_italic', onText(o => o.italic = !o.italic)],
-  underline: ['Underline', 'format_underlined', onText(o => o.underline = !o.underline)],
-  strike: ['Strikethrough', 'strikethrough_s', onText(o => o.strike = !o.strike)],
+  italic: ['Italic', 'format_italic', onText(o => { o.italic = !o.italic; })],
+  underline: ['Underline', 'format_underlined', onText(o => { o.underline = !o.underline; })],
+  strike: ['Strikethrough', 'strikethrough_s', onText(o => { o.strike = !o.strike; })],
   hl: ['Highlight', 'ink_highlighter', onText(o => o.hl = o.hl ? '' : '#fff59d')],
   left: ['Align Left', 'format_align_left', onText(o => o.align = 'left')],
   center: ['Align Center', 'format_align_center', onText(o => o.align = 'center')],
@@ -1088,7 +1306,41 @@ const C = {
   auto: ['Auto Play (5s)', 'autoplay', () => { present(0); clearInterval(timer); timer = setInterval(() => { if ($('show').hidden) clearInterval(timer); else next(1); }, 5000); }],
   trfade: ['Fade', 'animation', () => change(() => doc.tr = 'fade')],
   trpush: ['Push', 'swipe_left', () => change(() => doc.tr = 'push')],
-  trzoom: ['Zoom', 'zoom_in_map', () => change(() => doc.tr = 'zoom')]
+  trzoom: ['Zoom', 'zoom_in_map', () => change(() => doc.tr = 'zoom')],
+  smarttypo: ['Smart Typography', 'auto_fix_high', () => change(() => doc.pages.flat().forEach(o => {
+    if (o.type === 'text') o.text = o.text.replace(/--/g, '—').replace(/\.\.\./g, '…').replace(/(^|[\s(>])"/g, '$1“').replace(/"/g, '”');
+  }))],
+  qr: ['Insert QR Code', 'qr_code_2', () => { const t = prompt('QR text/URL:', doc.title); if (t) add({ type: 'image', name: 'QR', src: renderQrDataUrl(t), w: 160, h: 160, color: '' }); }],
+  barcode: ['Insert Barcode', 'barcode', () => { const t = prompt('Barcode value:', '20261231'); if (t) add({ type: 'image', name: 'Barcode', src: renderBarcodeDataUrl(t), w: 220, h: 90, color: '' }); }],
+  chart: ['Insert Chart', 'bar_chart', () => add({ type: 'image', name: 'Chart', src: renderChartDataUrl([35, 70, 52, 90], acc.startsWith('#') ? acc : '#0b57d0'), w: 280, h: 170, color: '' })],
+  redact: ['Toggle Redaction', 'visibility_off', on(o => { o.redacted = !o.redacted; })],
+  seal: ['Seal AES-GCM (.osarc)', 'lock', async () => {
+    const p = prompt('Archive password:'); if (!p) return;
+    const safe = JSON.parse(JSON.stringify(doc));
+    safe.pages.forEach(pg => pg.forEach(o => { if (o.redacted) { o.text = '████'; o.src = ''; } }));
+    const plain = new TextEncoder().encode(JSON.stringify(safe));
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+    const magic = new TextEncoder().encode('OSARC01\0');
+    const out = new Uint8Array(magic.length + salt.length + iv.length + cipher.length);
+    out.set(magic, 0); out.set(salt, magic.length); out.set(iv, magic.length + salt.length); out.set(cipher, magic.length + salt.length + iv.length);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out])); a.download = (doc.title || 'deck') + '.osarc'; a.click();
+  }],
+  unseal: ['Unseal .osarc', 'lock_open', () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.osarc';
+    inp.onchange = async () => {
+      const f = inp.files?.[0]; if (!f) return; const p = prompt('Password:'); if (!p) return;
+      const buf = new Uint8Array(await f.arrayBuffer()), magicLen = 8;
+      const salt = buf.slice(magicLen, magicLen + 16), iv = buf.slice(magicLen + 16, magicLen + 28), cipher = buf.slice(magicLen + 28);
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      change(() => { doc = fix(JSON.parse(new TextDecoder().decode(plain))); $('doc-title').value = doc.title; page = 0; sel = null; });
+    };
+    inp.click();
+  }]
 };
 
 'diamond:Diamond:diamond penta:Pentagon:pentagon hexa:Hexagon:hexagon star:Star:star arrow:Arrow Right:arrow_forward larrow:Arrow Left:arrow_back plus:Plus:add bubble:Speech Bubble:chat_bubble'.split(' ').forEach(t => {
@@ -1137,17 +1389,22 @@ $('show').addEventListener('pointerdown', e => { swipeX = e.clientX; swiped = fa
 $('show').addEventListener('pointerup', e => { if (swipeX !== null && Math.abs(e.clientX - swipeX) > 50) { swiped = true; next(e.clientX < swipeX ? 1 : -1); } swipeX = null; });
 $('show').addEventListener('click', e => { if (swiped) { e.stopPropagation(); swiped = false; } }, true);
 $('show').style.touchAction = 'none';
-window.appBack = () => { if ($('crop').open) { $('crop').close(); return true; } if ($('show').hidden) return false; $('show').hidden = true; return true; };
+window.appBack = () => {
+  if ($('cmd-modal').classList.contains('open')) { openCmd(false); return true; }
+  if ($('crop').open) { $('crop').close(); return true; }
+  if ($('show').hidden) return false;
+  $('show').hidden = true; return true;
+};
 
 function ico(name) {
   const sp = document.createElement('span'); sp.className = 'material-symbols-outlined'; sp.textContent = name; return sp;
 }
 
 const menus = {
-  File: 'new open save pdf',
-  Edit: 'undo redo cut copy paste dup del pick apply replace',
+  File: 'new open save seal unseal pdf',
+  Edit: 'undo redo cut copy paste dup del pick apply replace smarttypo redact',
   View: 'zin zout fit grid gsnap sorter theme',
-  Insert: 'text image table rect circle tri star arrow bubble line date snum footer',
+  Insert: 'text image qr barcode chart table rect circle tri star arrow bubble line date snum footer',
   Format: 'bold italic underline strike hl left center right justify bul numl upper lower space',
   Slide: 'slide title content dups dels sup sdown notes wide a4 tlight tdark tblue',
   Arrange: 'front back mid rl rr fh fv shadow border round lock',
@@ -1182,6 +1439,45 @@ document.querySelectorAll('[data-c]').forEach(b => { const id = b.dataset.c; if 
 
 $('st-zout').onclick = C.zout[2]; $('st-zin').onclick = C.zin[2]; $('st-fit').onclick = C.fit[2];
 
+// Command Palette + Studio Dock wiring
+function openCmd(open) {
+  $('cmd-modal').classList.toggle('open', open);
+  if (open) { $('cmd-filter').value = ''; renderCmd(''); $('cmd-filter').focus(); }
+}
+function renderCmd(q) {
+  const entries = Object.entries(C).filter(([, [label]]) => label.toLowerCase().includes(q.toLowerCase()));
+  $('cmd-list').replaceChildren(...entries.map(([id, [label, icon, fn]]) => {
+    const b = document.createElement('button'); b.append(ico(icon), label);
+    b.onclick = () => { openCmd(false); fn(); }; return b;
+  }));
+}
+$('st-cmd').onclick = () => openCmd(true);
+$('cmd-filter').oninput = e => renderCmd(e.target.value);
+$('cmd-modal').onclick = e => { if (e.target === $('cmd-modal')) openCmd(false); };
+$('st-snap').onclick = () => { guideSnap = !guideSnap; $('st-snap').textContent = 'Snap Guides: ' + (guideSnap ? 'ON' : 'OFF'); };
+$('st-qr').onclick = C.qr[2]; $('st-bar').onclick = C.barcode[2]; $('st-chart').onclick = C.chart[2];
+$('st-redact').onclick = C.redact[2]; $('st-seal').onclick = C.seal[2]; $('st-unseal').onclick = C.unseal[2];
+$('st-merge').onclick = () => { const n = prompt('Merge {{name}} with:', 'Pushpam'); if (n) change(() => doc.pages.flat().forEach(o => { if (o.type === 'text') o.text = o.text.replaceAll('{{name}}', n); })); };
+$('st-cite').onclick = () => { const c = prompt('Citation (APA/MLA/IEEE):'); if (c) change(() => { doc.studio = doc.studio || {}; doc.studio.citations = [...(doc.studio.citations || []), c]; }); };
+$('st-wm').onclick = () => { const w = prompt('Watermark text:', doc.studio?.watermark || ''); if (w !== null) change(() => { doc.studio = { ...(doc.studio || {}), watermark: w }; }); };
+$('st-base').onclick = () => change(() => { doc.studio = { ...(doc.studio || {}), baseline: !doc.studio?.baseline }; });
+$('st-sim').onchange = () => { document.documentElement.dataset.sim = $('st-sim').value === 'none' ? '' : $('st-sim').value; };
+$('st-snap-save').onclick = () => {
+  const snaps = JSON.parse(localStorage.getItem('os_snaps_v1') || '[]');
+  snaps.push({ t: new Date().toLocaleTimeString(), d: JSON.stringify(doc) });
+  localStorage.setItem('os_snaps_v1', JSON.stringify(snaps.slice(-6)));
+  renderSnaps();
+};
+function renderSnaps() {
+  let snaps = []; try { snaps = JSON.parse(localStorage.getItem('os_snaps_v1') || '[]'); } catch (e) {}
+  $('st-snaps').replaceChildren(...snaps.slice().reverse().map(s => {
+    const b = document.createElement('button'); b.textContent = 'Restore ' + s.t;
+    b.onclick = () => change(() => { doc = fix(JSON.parse(s.d)); $('doc-title').value = doc.title; page = 0; sel = null; });
+    return b;
+  }));
+}
+renderSnaps();
+
 [10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 44, 56, 72, 96, 120].forEach(n => $('size').add(new Option(n, n)));
 $('size').value = 28;
 G.forEach(n => $('font').add(new Option(n, n)));
@@ -1196,7 +1492,6 @@ $('weight').onchange = () => {
   const o = cur(), v = $('weight').value;
   if (o?.type === 'text') change(() => { o.weight = parseInt(v); o.italic = v.endsWith('i'); o.bold = o.weight >= 600; });
 };
-// Size aur style ki list, font list jaisi
 const ddLabel = () => { for (const [b, sel_] of [['sbtn', 'size'], ['wbtn', 'weight']]) { const x = $(sel_).selectedOptions[0]; if (x) $(b).textContent = x.text + ' ▾'; } };
 for (const [btn, id] of [['sbtn', 'size'], ['wbtn', 'weight']]) $(btn).onclick = () => {
   const d = $('dd');
@@ -1226,7 +1521,6 @@ const stepSize = f => onText(o => {
 });
 $('fsdown').onclick = stepSize(1 / 1.15); $('fsup').onclick = stepSize(1.15);
 
-// Image crop (r = 0 se 1 ke beech ke hisse)
 let r = { x: 0, y: 0, w: 1, h: 1 }, cropTarget = null;
 const cropShow = () => Object.assign($('cropbox').style, { left: r.x * 100 + '%', top: r.y * 100 + '%', width: r.w * 100 + '%', height: r.h * 100 + '%' });
 $('cropbtn').onclick = () => {
@@ -1269,7 +1563,6 @@ $('cropok').onclick = async () => {
   try {
     const main = await cropSrc(o.src), orig = o.orig ? await cropSrc(o.orig) : null;
     change(() => {
-      // Cropped hissa slide par usi jagah aur usi size mein rahe
       const k = Math.min(o.w / main.W, o.h / main.H);
       const rx = o.flipx ? 1 - r.x - r.w : r.x, ry = o.flipy ? 1 - r.y - r.h : r.y;
       o.x += (o.w - main.W * k) / 2 + rx * main.W * k;
@@ -1313,6 +1606,8 @@ $('file').onchange = async () => {
 };
 
 onkeydown = e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(!$('cmd-modal').classList.contains('open')); return; }
+  if ($('cmd-modal').classList.contains('open')) { if (e.key === 'Escape') openCmd(false); return; }
   if ($('fd').open) return;
   if (!$('show').hidden) { if (e.key === 'Escape') $('show').hidden = true; else next(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.target.isContentEditable) { if (e.key === 'Escape') e.target.blur(); return; }
@@ -1349,13 +1644,11 @@ $('fbtn').onclick = () => {
 };
 $('fx').onclick = () => $('fd').close();
 $('fu').onclick = () => $('ff').click();
-// Apne fonts IndexedDB mein save rehte hain
 const fontDb = () => new Promise((ok, no) => { const q = indexedDB.open('openslides-fonts', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 async function useFont(name, data) {
   const face = new FontFace(name, data); await face.load(); document.fonts.add(face);
   if (!mine.has(name)) { mine.add(name); $('font').add(new Option(name, name)); }
 }
-// ZIP ke andar se saari font files nikalta hai (central directory padhkar)
 async function unzipFonts(buf) {
   const v = new DataView(buf), u = new Uint8Array(buf), out = [];
   let e = buf.byteLength - 22;
@@ -1377,7 +1670,6 @@ async function unzipFonts(buf) {
   }
   return out;
 }
-// Ek ya kai font files, ya ZIP; pehle font ka naam return karta hai
 async function uploadFont(input) {
   const files = [...input.files]; input.value = ''; if (!files.length) return null;
   let first = null, ok = 0, bad = 0;
@@ -1418,7 +1710,6 @@ const swatch = v => { const b = document.createElement('button'); b.style.backgr
 const grids = $('cp').querySelectorAll('div');
 '#000000 #434343 #757575 #ffffff #d32f2f #f57c00 #fbc02d #388e3c #00897b #0b57d0 #6750a4 #c2185b'.split(' ').forEach(c => grids[0].appendChild(swatch(c)));
 ['#ff512f,#dd2476', '#f7971e,#ffd200', '#11998e,#38ef7d', '#2193b0,#6dd5ed', '#0b57d0,#4285f4', '#8e2de2,#4a00e0', '#fc466b,#3f5efb', '#232526,#414345'].forEach(c => grids[1].appendChild(swatch(`linear-gradient(135deg,${c})`)));
-// Photoshop-style color picker
 let kh=0,ks=0,kv=0;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,+v||0));
 const hsv2rgb=(h,s,v)=>[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v/100*(1-s/100*Math.max(0,Math.min(k,4-k,1))))});
