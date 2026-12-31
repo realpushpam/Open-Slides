@@ -1,4 +1,4 @@
-package com.openslides.pro;
+package com.minilayout.app;
 
 import android.app.Activity;
 import android.content.Context;
