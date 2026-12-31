@@ -310,9 +310,11 @@ dialog#fd[open] { display: flex; flex-direction: column; }
 #print { display: none; }
 
 @media (max-width: 760px) {
-  #list { width: 84px; padding: 8px 4px; }
+  #list { width: 84px; padding: 8px 4px; margin-bottom: 40px; }
   .th { flex-direction: column; align-items: center; gap: 3px; padding: 3px; }
   .th > span { text-align: center; font-size: 10px; }
+  .th { flex: none; }
+  .th > div { flex: none; }
   #area { padding: 14px; }
   #side {
     position: absolute; bottom: 0; left: 0; right: 0; width: 100%;
@@ -1106,9 +1108,9 @@ $('show').addEventListener('click', e => { if (swiped) { e.stopPropagation(); sw
 $('show').style.touchAction = 'none';
 window.appBack = () => { if ($('show').hidden) return false; $('show').hidden = true; return true; };
 
-const ico = name => {
+function ico(name) {
   const sp = document.createElement('span'); sp.className = 'material-symbols-outlined'; sp.textContent = name; return sp;
-};
+}
 
 const menus = {
   File: 'new open save pdf',
