@@ -1,7 +1,6 @@
-# Open Slides
-
 ![Open Slides banner](docs/banner.svg)
 
+# Open Slides
 [![Build](https://github.com/realpushpam/Open-Slides/actions/workflows/build.yml/badge.svg)](https://github.com/realpushpam/Open-Slides/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/realpushpam/Open-Slides)](https://github.com/realpushpam/Open-Slides/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/realpushpam/Open-Slides/total)](https://github.com/realpushpam/Open-Slides/releases)
