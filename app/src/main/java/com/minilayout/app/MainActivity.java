@@ -121,6 +121,11 @@ public class MainActivity extends AppCompatActivity {
                 Intent intent;
                 try {
                     intent = params.createIntent();
+                    String[] accept = params.getAcceptTypes();
+                    // ".ttf" jaise extensions MIME type nahi hote, isliye sab files dikhayein
+                    if (accept.length > 0 && accept[0].startsWith(".")) intent.setType("*/*");
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 } catch (Exception e) {
                     intent = new Intent(Intent.ACTION_GET_CONTENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -144,12 +149,12 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                }
+                webView.evaluateJavascript("window.appBack && window.appBack()", handled -> {
+                    if (!"true".equals(handled)) {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                    }
+                });
             }
         });
     }
@@ -159,6 +164,12 @@ public class MainActivity extends AppCompatActivity {
 
         WebAppInterface(Context context) {
             this.context = context;
+        }
+
+        @JavascriptInterface
+        public String accent() {
+            if (android.os.Build.VERSION.SDK_INT < 31) return "";
+            return String.format("#%06X", 0xFFFFFF & context.getColor(android.R.color.system_accent1_600));
         }
 
         @JavascriptInterface
