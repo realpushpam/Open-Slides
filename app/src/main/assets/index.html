@@ -360,28 +360,18 @@ dialog#fd[open] { display: flex; flex-direction: column; }
   align-content: flex-start; gap: 16px; padding: 20px; background: var(--low);
 }
 #main.sort .th { flex-direction: column; align-items: center; background: var(--sur); padding: 8px; }
-#main.sort #area, #main.sort #side { display: none; }
+#main.sort #area { display: none; }
 
 [hidden] { display: none !important; }
 #print { display: none; }
 
 @media (max-width: 760px) {
-  #list { width: 84px; padding: 8px 4px; margin-bottom: 40px; }
+  #list { width: 84px; padding: 8px 4px; }
   .th { flex-direction: column; align-items: center; gap: 3px; padding: 3px; }
   .th > span { text-align: center; font-size: 10px; }
   .th { flex: none; }
   .th > div { flex: none; }
   #area { padding: 14px; }
-  #side {
-    position: absolute; bottom: 0; left: 0; right: 0; width: 100%;
-    max-height: 44%; border-left: none; border-top: 1px solid var(--linev);
-    box-shadow: 0 -4px 18px rgba(0,0,0,0.12); z-index: 25; border-radius: 16px 16px 0 0;
-  }
-  #side.idle { max-height: 60%; padding-bottom: 0; }
-  #side.idle h3 { display: none; }
-  #side.idle { padding-top: 0; }
-  #layers.shut > :not(.tab) { display: none; }
-  #area { padding-bottom: 48px !important; }
   .toolbar-wrap { padding: 4px 6px; gap: 4px; }
 }
 
@@ -432,14 +422,40 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
 [data-mode=light] body{background:#fff}
 [data-mode=light] #area{background:#fff!important}
 [data-mode=light] #wrap{outline:1.5px solid #9aa0ab;box-shadow:0 8px 28px #0000002e}
+
+/* Tools panel (header) */
+#side{position:static;width:auto;flex:none;max-height:36vh;overflow-y:auto;padding:0 12px 10px;border:0;border-bottom:1px solid var(--linev);border-radius:0;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+#side>*{flex:none}
+#tools-x{position:sticky;top:4px;align-self:flex-end;margin-bottom:-40px;z-index:2;background:var(--low)}
+#side{padding-top:6px!important}
+#side section{padding-right:40px}
+#side section{display:flex;flex-direction:column;gap:8px;width:100%;max-width:760px;margin:0 auto;font-size:12px}
+#side section .studio-row,#side .btn-grid,#side .btn-grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#side .studio-row button,#side .studio-row select{height:36px;font-size:12px;background:var(--low);color:var(--on)}
+#side .geo-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+#side.idle [data-sec=obj]>:not(.need-sel),#side:not(.idle) .need-sel{display:none!important}
+#imgtools:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:center}
+#imgtools:not([hidden])~.need-img,[data-sec=img]:has(#imgtools:not([hidden])) .need-img{display:none}
+.hint{margin:8px 0;text-align:center;color:var(--var)}
+#layers{margin:0;border-radius:8px;overflow:hidden}
+#layers .tab{display:none}
+#sim-badge{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:60;background:#b3261e;color:#fff;padding:0 14px;border-radius:20px;font-size:12px;white-space:nowrap}
+#main.sort #list{width:100%}
+
+/* Slide 3-dot menu */
+.th{position:relative}
+.th .dots{position:absolute;top:2px;right:2px;min-width:28px;min-height:28px;height:28px;width:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
+
+/* Pinch zoom: gestures JS handle karta hai */
+#area{touch-action:none;overscroll-behavior:contain}
 </style>
 <style id="ps"></style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="f-deuteranopia"><feColorMatrix values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
-  <filter id="f-protanopia"><feColorMatrix values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
-  <filter id="f-tritanopia"><feColorMatrix values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
+  <filter id="f-deuteranopia" color-interpolation-filters="sRGB"><feColorMatrix values="0.625 0.375 0 0 0 0.7 0.3 0 0 0 0 0.3 0.7 0 0 0 0 0 1 0"/></filter>
+  <filter id="f-protanopia" color-interpolation-filters="sRGB"><feColorMatrix values="0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0"/></filter>
+  <filter id="f-tritanopia" color-interpolation-filters="sRGB"><feColorMatrix values="0.95 0.05 0 0 0 0 0.433 0.567 0 0 0 0.475 0.525 0 0 0 0 0 1 0"/></filter>
 </svg>
 
 <div id="topbar">
@@ -488,17 +504,10 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
   </div>
 </div>
 
-<div id="main">
-  <div id="list"></div>
-  <div id="area"><div id="wrap"></div></div>
-  <div id="side" class="idle">
-    <h3>Properties</h3>
-    <div id="imgtools" hidden><b>Image</b>
-      <button id="cropbtn">⛶ Crop image</button>
-      <label>Background tolerance<input type="range" id="tol" min="5" max="150" value="40"></label>
-      <button id="bgrm">✂ Remove background</button><button id="bgback">Restore original</button>
-      <b>Adjust</b><label>Brightness<input type="range" data-adj="brightness" min="0" max="200" value="100"></label><label>Contrast<input type="range" data-adj="contrast" min="0" max="200" value="100"></label><label>Saturation<input type="range" data-adj="saturate" min="0" max="200" value="100"></label><label>Hue<input type="range" data-adj="hue-rotate" min="0" max="360" value="0"></label><label>Black & White<input type="range" data-adj="grayscale" min="0" max="100" value="0"></label><label>Sepia<input type="range" data-adj="sepia" min="0" max="100" value="0"></label><label>Blur<input type="range" data-adj="blur" min="0" max="20" value="0"></label><button id="adjreset">Reset adjustments</button></div>
-    <div id="layers" class="shut"></div>
+<div id="side" class="idle" hidden>
+  <button id="tools-x" aria-label="Close section">✕</button>
+  <section data-sec="obj">
+    <p class="hint need-sel">Pehle canvas par koi object select karein.</p>
     <div id="edit-btn-row" hidden>
       <button id="btn-edit-text" class="primary" style="width:100%;height:38px;border-radius:10px;">
         <span class="material-symbols-outlined">edit</span> Edit Text Live
@@ -524,40 +533,38 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
       <button data-c="border"><span class="material-symbols-outlined">border_all</span> Border</button>
       <button data-c="lock"><span class="material-symbols-outlined">lock</span> Lock</button>
     </div>
-
-    <div id="studio-dock">
-      <b>Studio Tools</b>
-      <div class="studio-row">
-        <button id="st-cmd">Cmd (Ctrl+K)</button>
-        <button id="st-snap">Snap Guides: OFF</button>
-        <button id="st-qr">+ QR</button>
-        <button id="st-bar">+ Barcode</button>
-        <button id="st-chart">+ Chart</button>
-        <button id="st-redact">Redact Obj</button>
-        <button id="st-seal">Seal AES-GCM</button>
-        <button id="st-unseal">Unseal .osarc</button>
-        <button id="st-merge">Mail Merge</button>
-        <button id="st-cite">+ Citation</button>
-        <button id="st-wm">Watermark</button>
-        <button id="st-base">Baseline Grid</button>
-      </div>
-      <div class="studio-row">
-        <select id="st-sim" aria-label="Color blindness filter">
-          <option value="none">Vision: Normal</option>
+  </section>
+  <section data-sec="img" hidden>
+    <p class="hint need-img">Pehle koi image select karein.</p>
+    <div id="imgtools" hidden><b>Image</b>
+      <button id="cropbtn">⛶ Crop image</button>
+      <label>Background tolerance<input type="range" id="tol" min="5" max="150" value="40"></label>
+      <button id="bgrm">✂ Remove background</button><button id="bgback">Restore original</button>
+      <b>Adjust</b><label>Brightness<input type="range" data-adj="brightness" min="0" max="200" value="100"></label><label>Contrast<input type="range" data-adj="contrast" min="0" max="200" value="100"></label><label>Saturation<input type="range" data-adj="saturate" min="0" max="200" value="100"></label><label>Hue<input type="range" data-adj="hue-rotate" min="0" max="360" value="0"></label><label>Black & White<input type="range" data-adj="grayscale" min="0" max="100" value="0"></label><label>Sepia<input type="range" data-adj="sepia" min="0" max="100" value="0"></label><label>Blur<input type="range" data-adj="blur" min="0" max="20" value="0"></label><button id="adjreset">Reset adjustments</button></div>
+  </section>
+  <section data-sec="lay" hidden><div id="layers"></div></section>
+  <section data-sec="ins" hidden><div class="studio-row"><button id="st-qr">+ QR</button><button id="st-bar">+ Barcode</button><button id="st-chart">+ Chart</button><button id="st-cite">+ Citation</button><button id="st-wm">Watermark</button></div></section>
+  <section data-sec="docu" hidden><div class="studio-row"><button id="st-merge">Mail Merge</button><button id="st-redact">Redact Obj</button><button id="st-seal">Seal AES-GCM</button><button id="st-unseal">Unseal .osarc</button></div></section>
+  <section data-sec="view" hidden><div class="studio-row"><button id="st-cmd">Cmd (Ctrl+K)</button><button id="st-snap">Snap Guides: OFF</button><button id="st-base">Baseline Grid</button></div>
+    <div class="studio-row"><select id="st-sim" autocomplete="off" aria-label="Color blindness filter">
+          <option value="none">Colour-blind preview: OFF</option>
           <option value="deuteranopia">Deuteranopia</option>
           <option value="protanopia">Protanopia</option>
           <option value="tritanopia">Tritanopia</option>
           <option value="grayscale">Grayscale</option>
-        </select>
-        <button id="st-snap-save">Save Snapshot</button>
-      </div>
-      <div id="st-wcag" style="color:var(--var)"></div>
-      <b>Clipboard History</b>
-      <div id="st-clip" class="mini-list"></div>
-      <b>Snapshots</b>
-      <div id="st-snaps" class="mini-list"></div>
-    </div>
-  </div>
+        </select></div>
+    <div id="st-wcag"></div>
+  </section>
+  <section data-sec="hist" hidden><div class="studio-row"><button id="st-snap-save">Save Snapshot</button></div>
+    <b>Clipboard History</b><div id="st-clip" class="mini-list"></div>
+    <b>Snapshots</b><div id="st-snaps" class="mini-list"></div>
+  </section>
+</div>
+<button id="sim-badge" hidden></button>
+
+<div id="main">
+  <div id="list"></div>
+  <div id="area"><div id="wrap"></div></div>
 </div>
 
 <canvas id="guides"></canvas>
@@ -630,7 +637,7 @@ const $ = id => document.getElementById(id), KEY = 'openslides_pro_v1';
 const blank = () => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', pages: [[]], studio: { watermark: '', baseline: false, citations: [] } });
 let doc = blank(), page = 0, sel = null, past = [], future = [], scale = 1, zoom = 1, clip = null, slide = 0;
 let grid = false, snapOn = false, guideSnap = false, paint = null, timer = null, isEditing = false;
-let clipHist = [], activeGuides = [];
+let clipHist = [], activeGuides = [], cancelDrag = null;
 
 const valid = d => d && Array.isArray(d.pages) && d.pages.length && d.pages.every(p => Array.isArray(p));
 const fix = d => ({ title: 'Untitled Presentation', w: 960, h: 540, bg: '#ffffff', studio: { watermark: '', baseline: false, citations: [] }, ...d });
@@ -1045,7 +1052,10 @@ function thumbs() {
     const t = document.createElement('div');
     t.className = 'th' + (p === page ? ' on' : '');
     const num = document.createElement('span'); num.textContent = p + 1;
-    t.append(num, box(p, tw / doc.w, false));
+    const dots = document.createElement('button');
+    dots.className = 'dots'; dots.title = 'Page options'; dots.setAttribute('aria-label', 'Page ' + (p + 1) + ' options'); dots.textContent = '⋮';
+    dots.onclick = e => { e.stopPropagation(); slideMenu(p, dots); };
+    t.append(num, box(p, tw / doc.w, false), dots);
     t.onclick = () => { $('main').classList.remove('sort'); go(p); };
     return t;
   }));
@@ -1053,6 +1063,20 @@ function thumbs() {
   add.className = 'add'; add.textContent = '+'; add.title = 'New slide'; add.setAttribute('aria-label', 'Add slide');
   add.onclick = () => { page = doc.pages.length - 1; C.slide[2](); $('list').querySelector('.th.on')?.scrollIntoView({ block: 'nearest' }); };
   $('list').append(add);
+}
+
+function slideMenu(p, anchor) {
+  const m = $('pop');
+  const item = (icon, label, fn, off) => { const b = document.createElement('button'); b.append(ico(icon), label); b.disabled = off; b.onclick = () => { m.hidden = true; fn(); }; return b; };
+  m.replaceChildren(
+    item('add_box', 'Niche page add karein', () => { page = p; layout([]); }),
+    item('delete', 'Page remove karein', () => { page = p; sel = null; render(); C.dels[2](); }, doc.pages.length < 2)
+  );
+  m.dataset.n = 'slide'; m.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.max(4, Math.min(r.left, innerWidth - m.offsetWidth - 6)) + 'px';
+  m.style.top = Math.max(4, Math.min(r.bottom + 2, innerHeight - m.offsetHeight - 8)) + 'px';
+  m.style.maxHeight = (innerHeight - 16) + 'px';
 }
 
 function countWords() {
@@ -1131,6 +1155,7 @@ function drag(ev, i, el) {
   const s = { ...o }, sx = ev.clientX, sy = ev.clientY; let moved = false;
   const scaleText = resize && o.type === 'text' && !o.border, bw = el.offsetWidth, bh = el.offsetHeight;
   el.setPointerCapture(ev.pointerId);
+  cancelDrag = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; activeGuides = []; if (moved) { Object.assign(o, s); past.pop(); } cancelDrag = null; };
   el.onpointermove = m => {
     const dx = (m.clientX - sx) / scale, dy = (m.clientY - sy) / scale;
     if (!moved) { if (Math.hypot(dx, dy) < 3) return; snap(); moved = true; }
@@ -1152,7 +1177,7 @@ function drag(ev, i, el) {
     }
     Object.assign(el.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
   };
-  const end = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; activeGuides = []; drawGuides(); if (moved) { store(); render(); } };
+  const end = () => { cancelDrag = null; el.onpointermove = el.onpointerup = el.onpointercancel = null; activeGuides = []; drawGuides(); if (moved) { store(); render(); } };
   el.onpointerup = el.onpointercancel = end;
 }
 
@@ -1295,7 +1320,7 @@ const C = {
   tdark: ['Dark Theme', 'dark_mode', () => change(() => { doc.bg = '#1e1e2e'; doc.bgs = []; doc.bgh = []; doc.pages.flat().forEach(o => { if (o.type === 'text') o.color = '#ffffff'; }); })],
   tblue: ['Ocean Theme', 'water', () => change(() => { doc.bg = '#0f3460'; doc.bgs = []; doc.bgh = []; doc.pages.flat().forEach(o => { if (o.type === 'text') o.color = '#ffffff'; }); })],
   tlight: ['Light Theme', 'light_mode', () => change(() => { doc.bg = '#ffffff'; doc.bgs = []; doc.bgh = []; doc.pages.flat().forEach(o => { if (o.type === 'text') o.color = '#1f1f1f'; }); })],
-  zin: ['Zoom In', 'zoom_in', () => { zoom = Math.min(3, zoom * 1.2); canvas(); }],
+  zin: ['Zoom In', 'zoom_in', () => { zoom = Math.min(5, zoom * 1.2); canvas(); }],
   zout: ['Zoom Out', 'zoom_out', () => { zoom = Math.max(0.4, zoom / 1.2); canvas(); }],
   fit: ['Fit Screen', 'fit_screen', () => { zoom = 1; canvas(); }],
   grid: ['Toggle Grid', 'grid_on', () => { grid = !grid; canvas(); }],
@@ -1392,7 +1417,7 @@ $('show').style.touchAction = 'none';
 window.appBack = () => {
   if ($('cmd-modal').classList.contains('open')) { openCmd(false); return true; }
   if ($('crop').open) { $('crop').close(); return true; }
-  if ($('show').hidden) return false;
+  if ($('show').hidden) { if (!$('side').hidden) { showSection(null); return true; } return false; }
   $('show').hidden = true; return true;
 };
 
@@ -1439,6 +1464,23 @@ document.querySelectorAll('[data-c]').forEach(b => { const id = b.dataset.c; if 
 
 $('st-zout').onclick = C.zout[2]; $('st-zin').onclick = C.zin[2]; $('st-fit').onclick = C.fit[2];
 
+// Header sections: har section ka apna button
+let openSec = null;
+function showSection(k) {
+  openSec = k;
+  $('side').hidden = !k;
+  $('menu').querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); });
+  $('side').querySelectorAll('[data-sec]').forEach(x => x.hidden = x.dataset.sec !== k);
+  $('side').scrollTop = 0;
+  canvas();
+}
+[['obj', 'Object'], ['img', 'Image'], ['lay', 'Layers'], ['ins', 'Extras'], ['docu', 'Document'], ['view', 'Guides'], ['hist', 'History']].forEach(([k, name]) => {
+  const b = document.createElement('button'); b.textContent = name; b.dataset.tab = k; b.setAttribute('aria-expanded', 'false');
+  b.onclick = () => { $('pop').hidden = true; showSection(openSec === k ? null : k); };
+  $('menu').appendChild(b);
+});
+$('tools-x').onclick = () => showSection(null);
+
 // Command Palette + Studio Dock wiring
 function openCmd(open) {
   $('cmd-modal').classList.toggle('open', open);
@@ -1461,7 +1503,15 @@ $('st-merge').onclick = () => { const n = prompt('Merge {{name}} with:', 'Pushpa
 $('st-cite').onclick = () => { const c = prompt('Citation (APA/MLA/IEEE):'); if (c) change(() => { doc.studio = doc.studio || {}; doc.studio.citations = [...(doc.studio.citations || []), c]; }); };
 $('st-wm').onclick = () => { const w = prompt('Watermark text:', doc.studio?.watermark || ''); if (w !== null) change(() => { doc.studio = { ...(doc.studio || {}), watermark: w }; }); };
 $('st-base').onclick = () => change(() => { doc.studio = { ...(doc.studio || {}), baseline: !doc.studio?.baseline }; });
-$('st-sim').onchange = () => { document.documentElement.dataset.sim = $('st-sim').value === 'none' ? '' : $('st-sim').value; };
+function setSim(v) {
+  $('st-sim').value = v;
+  document.documentElement.dataset.sim = v === 'none' ? '' : v;
+  $('sim-badge').hidden = v === 'none';
+  $('sim-badge').textContent = 'Colour preview ON: ' + $('st-sim').selectedOptions[0].text + '  ✕';
+}
+$('st-sim').onchange = () => setSim($('st-sim').value);
+$('sim-badge').onclick = () => setSim('none');
+setSim('none');
 $('st-snap-save').onclick = () => {
   const snaps = JSON.parse(localStorage.getItem('os_snaps_v1') || '[]');
   snaps.push({ t: new Date().toLocaleTimeString(), d: JSON.stringify(doc) });
@@ -1583,6 +1633,50 @@ $('area').onpointerdown = e => {
   }
 };
 
+// Haath se zoom (2 ungli) aur pan (1 ungli, khali jagah par)
+const fingers = new Map();
+let pinch = null, pan = null;
+const mid = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+$('area').addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  if (e.isPrimary) { fingers.clear(); pinch = pan = null; }
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size === 1) { if (!e.target.closest('.o')) pan = { x: e.clientX, y: e.clientY }; return; }
+  e.stopPropagation(); e.preventDefault(); pan = null;
+  if (fingers.size > 2 || pinch) return;
+  cancelDrag?.();
+  if (isEditing) document.activeElement.blur();
+  canvas();
+  const m = mid(), r = $('wrap').getBoundingClientRect();
+  pinch = { d: m.d, zoom, fit: scale / zoom, px: (m.x - r.left) / scale, py: (m.y - r.top) / scale };
+}, true);
+addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const a = $('area');
+  if (pinch && fingers.size > 1) {
+    const m = mid(), w = $('wrap'), b = w.firstElementChild;
+    zoom = Math.min(5, Math.max(0.4, pinch.zoom * m.d / pinch.d));
+    scale = pinch.fit * zoom;
+    for (const x of [w, b]) { x.style.width = doc.w * scale + 'px'; x.style.height = doc.h * scale + 'px'; }
+    b.firstElementChild.style.transform = `scale(${scale})`;
+    const r = w.getBoundingClientRect();
+    a.scrollLeft += r.left + pinch.px * scale - m.x;
+    a.scrollTop += r.top + pinch.py * scale - m.y;
+    $('zl').textContent = Math.round(scale * 100) + '%';
+  } else if (pan) {
+    a.scrollLeft -= e.clientX - pan.x; a.scrollTop -= e.clientY - pan.y;
+    pan = { x: e.clientX, y: e.clientY };
+  }
+}, true);
+const lift = e => {
+  if (!fingers.delete(e.pointerId)) return;
+  pan = null;
+  if (pinch && fingers.size < 2) { pinch = null; const a = $('area'), x = a.scrollLeft, y = a.scrollTop; canvas(); a.scrollLeft = x; a.scrollTop = y; }
+};
+addEventListener('pointerup', lift, true);
+addEventListener('pointercancel', lift, true);
+
 $('img').onchange = () => {
   const f = $('img').files[0]; $('img').value = ''; if (!f) return;
   const url = URL.createObjectURL(f), m = new Image();
@@ -1591,7 +1685,7 @@ $('img').onchange = () => {
     c.width = Math.max(1, m.width * k); c.height = Math.max(1, m.height * k);
     c.getContext('2d').drawImage(m, 0, 0, c.width, c.height);
     const w = Math.min(360, 280 * c.width / c.height);
-    add({ type: 'image', src: c.toDataURL(f.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85), color: '', w, h: w * c.height / c.width });
+    add({ type: 'image', src: c.toDataURL(/png|webp|gif|svg/.test(f.type) ? 'image/png' : 'image/jpeg', 0.85), color: '', w, h: w * c.height / c.width });
     URL.revokeObjectURL(url);
   };
   m.src = url;
@@ -1763,6 +1857,83 @@ for (const [id, t] of [['cbtn', 'color'], ['bbtn', 'bg']]) {
 addEventListener('pointerdown', e => { if (!e.target.closest('#cp,.cb')) $('cp').hidden = true; });
 
 render();
+</script>
+<!-- Open Slides Pro patch: is poore code ko </body> se theek pehle paste karein -->
+<style>
+/* 1. Page sidebar */
+#list .th { flex: none; flex-direction: column; align-items: center; gap: 3px; padding: 4px; }
+#list .th > span { align-self: flex-start; text-align: left; }
+#list .th > div { flex: none; }
+
+/* 2. Borderless canvas */
+html[data-mode] #wrap { outline: 0; box-shadow: none; border-radius: 0; }
+html[data-mode] #area { background: var(--low) !important; }
+
+/* 3. Fonts: search hata, star add */
+#fq { display: none; }
+#fu { margin-left: auto; }
+#fl .fr { display: flex; align-items: center; }
+#fl .fr button:first-child { flex: 1; min-width: 0; }
+#fl .fr .star { width: 40px; flex: none; padding: 0; text-align: center; font-size: 18px; }
+#fl .fr .star[aria-pressed="true"] { color: #e8a100; }
+#fl hr { border: 0; border-top: 1px solid var(--linev); margin: 4px 0; }
+</style>
+<script>
+(() => {
+  // Thumbnails sidebar ki width ke hisaab se fit
+  const oldThumbs = thumbs;
+  thumbs = () => {
+    oldThumbs();
+    $('list').querySelectorAll('.th').forEach(t => {
+      const holder = t.children[1], cs = getComputedStyle(t);
+      const w = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (w <= 0) return;
+      const k = w / doc.w;
+      holder.style.width = w + 'px';
+      holder.style.height = doc.h * k + 'px';
+      holder.firstElementChild.style.transform = `scale(${k})`;
+    });
+  };
+
+  // Starred fonts
+  const FAV = 'os_fav_fonts';
+  let favs = [];
+  try { favs = JSON.parse(localStorage.getItem(FAV)) || []; } catch (e) {}
+
+  fonts = () => {
+    const now = $('font').value, scroll = $('fl').scrollTop;
+    const all = [...new Set([...mine, ...G])];
+    const top = all.filter(n => favs.includes(n)).sort((a, b) => a.localeCompare(b));
+    const rest = all.filter(n => !favs.includes(n));
+
+    const row = n => {
+      const r = document.createElement('div'); r.className = 'fr';
+      const b = document.createElement('button');
+      b.textContent = n; b.style.fontFamily = family(n);
+      if (n === now) b.className = 'on';
+      b.onclick = () => { $('fd').close(); $('font').value = n; $('font').onchange(); };
+
+      const s = document.createElement('button'), on = favs.includes(n);
+      s.className = 'star'; s.textContent = on ? '★' : '☆';
+      s.setAttribute('aria-pressed', on);
+      s.setAttribute('aria-label', (on ? 'Unstar ' : 'Star ') + n);
+      s.onclick = () => {
+        favs = on ? favs.filter(f => f !== n) : [...favs, n];
+        try { localStorage.setItem(FAV, JSON.stringify(favs)); } catch (e) {}
+        fonts();
+      };
+      r.append(b, s);
+      return r;
+    };
+
+    const items = top.map(row);
+    if (top.length) items.push(document.createElement('hr'));
+    $('fl').replaceChildren(...items, ...rest.map(row));
+    $('fl').scrollTop = scroll;
+  };
+
+  render();
+})();
 </script>
 </body>
 </html>
