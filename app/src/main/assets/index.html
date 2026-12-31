@@ -448,6 +448,18 @@ button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b5
 
 /* Pinch zoom: gestures JS handle karta hai */
 #area{touch-action:none;overscroll-behavior:contain}
+
+/* Right-side glass popup (Object … History) */
+#side{position:fixed!important;right:8px;top:var(--pop-top,90px);width:min(360px,calc(100vw - 16px))!important;max-height:calc(100dvh - var(--pop-top,90px) - 40px)!important;z-index:60;padding:0 12px 12px!important;color:var(--on);
+ background:color-mix(in srgb,var(--sur) 62%,transparent)!important;border:1px solid var(--edge)!important;border-radius:16px!important;box-shadow:0 16px 44px #0007,inset 0 1px 0 var(--edge);
+ -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+#side[hidden]{display:none!important}
+#side#side#side#side.idle>section:not([hidden]){display:flex!important}
+#side#side#side#side.idle>#tools-x{display:block!important;flex:none}
+#side::before{content:attr(data-title);position:sticky;top:0;z-index:1;padding:14px 0 6px;font-size:14px;font-weight:600}
+#tools-x{order:-1;top:8px;margin-bottom:-44px}
+#side section{padding-right:0!important}
+#side section .studio-row,#side .btn-grid,#side .btn-grid-3,#side .geo-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}
 </style>
 <style id="ps"></style>
 </head>
@@ -1469,6 +1481,8 @@ let openSec = null;
 function showSection(k) {
   openSec = k;
   $('side').hidden = !k;
+  $('side').style.setProperty('--pop-top', $('menu').getBoundingClientRect().bottom + 6 + 'px');
+  $('side').dataset.title = $('menu').querySelector('[data-tab="' + k + '"]')?.textContent || '';
   $('menu').querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); });
   $('side').querySelectorAll('[data-sec]').forEach(x => x.hidden = x.dataset.sec !== k);
   $('side').scrollTop = 0;
