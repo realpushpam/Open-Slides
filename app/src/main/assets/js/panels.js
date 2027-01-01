@@ -114,6 +114,12 @@ function fillHfFonts(selected) {
   $('hfnt').replaceChildren(...[...new Set(['sans-serif', 'serif', 'monospace', 'cursive', ...mine, ...G])].map(n => new Option(n, n)));
   $('hfnt').value = selected || 'sans-serif';
 }
+const hfSync = row => {
+  const type = row.querySelector('select').value, i = row.querySelector('input');
+  i.hidden = type !== 'text' && type !== 'date';
+  i.placeholder = type === 'date' ? 'Khali = aaj ki date' : 'Text likhein';
+};
+$('hf').querySelectorAll('.hfs').forEach(row => row.querySelector('select').onchange = () => { row.querySelector('input').value = ''; hfSync(row); });
 function openHF() {
   $('hfp').replaceChildren(...doc.pages.map((_, i) => {
     const b = document.createElement('button'); b.textContent = i + 1;
@@ -121,15 +127,72 @@ function openHF() {
     mark(!!doc.hfOff?.[i]); b.onclick = () => mark(b.className !== 'on'); return b;
   }));
   fillHfFonts(doc.hfFont); $('hfw').value = doc.hfWeight || '400'; $('hfz').value = doc.hfSize || 14; hfColor(doc.hfColor || '#666666');
-  $('hfh').value = doc.header || ''; $('hfa').value = doc.headerAlign || 'left'; $('hff').value = doc.footer || '';
-  $('hfm').value = doc.dateMode || ''; $('hfd').value = doc.dateText || '';
-  $('hfn').checked = !!doc.num;
+  const slots = hfSlots(doc);
+  $('hf').querySelectorAll('.hfs').forEach(row => {
+    const s = slots[row.dataset.k];
+    row.querySelector('select').value = s?.type || ''; row.querySelector('input').value = s?.value || ''; hfSync(row);
+  });
+  $('hfpf').value = doc.pnFormat || '{n}'; $('hfps').value = doc.pnStart ?? 1;
   $('hf').showModal(); document.activeElement.blur();
 }
 $('hfx').onclick = () => $('hf').close();
 $('hfok').onclick = () => {
   $('hf').close();
-  change(() => Object.assign(doc, { header: $('hfh').value, headerAlign: $('hfa').value, footer: $('hff').value,
-    dateMode: $('hfm').value, dateText: $('hfd').value, num: $('hfn').checked, hfFont: $('hfnt').value, hfWeight: $('hfw').value, hfSize: +$('hfz').value, hfColor: $('hfc').value, hfOff: [...$('hfp').children].map(b => b.className === 'on') }));
+  const hf = {};
+  $('hf').querySelectorAll('.hfs').forEach(row => {
+    const type = row.querySelector('select').value;
+    if (type) hf[row.dataset.k] = { type, value: type === 'num' ? '' : row.querySelector('input').value };
+  });
+  const start = parseInt($('hfps').value, 10);
+  change(() => {
+    ['header', 'headerAlign', 'footer', 'dateMode', 'dateText', 'num'].forEach(k => delete doc[k]);
+    Object.assign(doc, { hf, pnFormat: $('hfpf').value, pnStart: start >= 0 ? start : 1, hfFont: $('hfnt').value, hfWeight: $('hfw').value, hfSize: +$('hfz').value, hfColor: $('hfc').value, hfOff: [...$('hfp').children].map(b => b.className === 'on') });
+  });
 };
 
+
+// watermark dialog: image, text, or both
+let wmImg = '';
+const wmSync = () => {
+  const m = $('wmm').value;
+  $('wmt-box').hidden = m !== 'text' && m !== 'both';
+  $('wmi-box').hidden = m !== 'image' && m !== 'both';
+  $('wmprev').hidden = !wmImg; if (wmImg) $('wmprev').src = wmImg;
+};
+const wmColor = v => { $('wmc').value = v; $('wmc').style.background = v; };
+function openWM() {
+  upgradeWatermark();
+  const w = { ...WM_DEFAULT, ...doc.wm };
+  wmImg = w.img;
+  $('wmm').value = w.mode; $('wmtx').value = w.text; wmColor(w.color);
+  $('wmts').value = w.textSize; $('wmta').value = Math.round(w.textAlpha * 100); $('wman').value = w.angle;
+  $('wmis').value = w.imgSize; $('wmia').value = Math.round(w.imgAlpha * 100); $('wmpos').value = w.pos;
+  wmSync(); $('wmd').showModal(); document.activeElement.blur();
+}
+$('wmm').onchange = wmSync;
+$('wmc').onclick = () => pick($('wmc').value, wmColor);
+$('wmpick').onclick = () => $('wmf').click();
+$('wmf').onchange = () => {
+  const f = $('wmf').files[0]; $('wmf').value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const m = new Image();
+    m.onload = () => { // shrink large photos so the project stays small
+      const k = Math.min(1, 1000 / Math.max(m.width, m.height)), c = document.createElement('canvas');
+      c.width = Math.round(m.width * k) || 1000; c.height = Math.round(m.height * k) || 1000;
+      c.getContext('2d').drawImage(m, 0, 0, c.width, c.height);
+      wmImg = c.toDataURL('image/png'); wmSync();
+    };
+    m.onerror = () => alert('Yeh image load nahi hui');
+    m.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('wmx').onclick = () => $('wmd').close();
+$('wmok').onclick = () => {
+  const mode = $('wmm').value, text = $('wmtx').value.trim();
+  if ((mode === 'text' || mode === 'both') && !text) return alert('Watermark text likhein');
+  if ((mode === 'image' || mode === 'both') && !wmImg) return alert('Watermark image chunein');
+  $('wmd').close();
+  change(() => doc.wm = { mode, text, color: $('wmc').value, textSize: +$('wmts').value, textAlpha: $('wmta').value / 100, angle: +$('wman').value, img: wmImg, imgSize: +$('wmis').value, imgAlpha: $('wmia').value / 100, pos: $('wmpos').value });
+};
