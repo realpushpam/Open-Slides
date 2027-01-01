@@ -36,7 +36,7 @@ function tplNode(item, p, sx, sy = sx) {
   } else {
     const t = document.createElement('div');
     t.textContent = hfText({ type: 'text', value: item.text }, p);
-    Object.assign(t.style, { fontSize: item.size * sx + 'px', color: item.color, fontFamily: family(item.font), fontWeight: item.bold ? 700 : 400, fontStyle: item.italic ? 'italic' : 'normal', textAlign: item.align, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minHeight: '1.3em' });
+    Object.assign(t.style, { fontSize: item.size * sx + 'px', color: item.color, fontFamily: family(item.font), fontWeight: item.weight || (item.bold ? 700 : 400), fontStyle: item.italic ? 'italic' : 'normal', textAlign: item.align, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minHeight: '1.3em' });
     d.append(t);
   }
   return d;
