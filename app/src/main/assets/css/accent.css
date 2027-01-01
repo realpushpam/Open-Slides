@@ -1,0 +1,47 @@
+/* Theme colour sabhi icons par */
+html .material-symbols-outlined, html #pop button .material-symbols-outlined { color: var(--pri); }
+html button.primary .material-symbols-outlined, html button.danger .material-symbols-outlined { color: inherit; }
+
+/* Logo aur page sidebar neutral */
+html #brand .logo-icon { color: var(--on); background: rgba(255,255,255,.08); }
+html #list .th.on { border-color: #c4c6cb; background: rgba(255,255,255,.10); color: var(--on); }
+html #list .add { border-color: var(--line); color: var(--on); box-shadow: none; }
+
+/* Header aur sidebar: font selection jaisa dark glass */
+html body { background: radial-gradient(circle at 0 0,#ffffff24,transparent 45%), radial-gradient(circle at 100% 20%,#ffffff14,transparent 40%), radial-gradient(circle at 0 75%,#ffffff1c,transparent 45%), #121317 !important; }
+html #topbar, html #menu, html .toolbar-wrap, html #list, html #side {
+  background: color-mix(in srgb, var(--sur) 78%, transparent) !important;
+  border-color: rgba(255,255,255,.14) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+}
+
+/* Matte glass (sirf dark mode) */
+html[data-mode=dark] {
+  --frost: rgba(44,47,55,.52);
+  --frost-strong: rgba(36,39,46,.82);
+  --frost-edge: rgba(255,255,255,.10);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-mode=dark] body, html[data-mode=dark] #home {
+  background:
+    var(--grain),
+    radial-gradient(circle at 5% 0, color-mix(in srgb, var(--acc,#0b57d0) 38%, transparent), transparent 50%),
+    radial-gradient(circle at 100% 40%, rgba(148,163,184,.22), transparent 50%),
+    radial-gradient(circle at 20% 100%, rgba(94,120,140,.28), transparent 55%),
+    #15171c !important;
+}
+html[data-mode=dark] #area { background: transparent !important; }
+html[data-mode=dark] :is(#topbar, #menu, .toolbar-wrap, #list, #side, #inkbar, .home-card) {
+  background: var(--grain), var(--frost) !important;
+  border-color: var(--frost-edge) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(115%) !important;
+  backdrop-filter: blur(22px) saturate(115%) !important;
+}
+/* Popups zyada opaque, taaki text saaf padha jaye */
+html[data-mode=dark] :is(#pop, #cp, #dd, dialog, #cmd-box, #hf, #nd) {
+  background: var(--grain), var(--frost-strong) !important;
+  border: 1px solid var(--frost-edge) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(115%) !important;
+  backdrop-filter: blur(28px) saturate(115%) !important;
+}
