@@ -21,11 +21,32 @@ function hfText(slot, p) {
   if (slot.type === 'date') return slot.value || new Date().toLocaleDateString('en-IN');
   const start = doc.pnStart ?? 1, n = p + start;
   const t = slot.type === 'num' ? doc.pnFormat || '{n}' : slot.value || '';
-  return t.replace(/\{n\}/g, n).replace(/\{total\}/g, doc.pages.length + start - 1).replace(/\{roman\}/g, roman(n) || n);
+  return t.replace(/\{date\}/g, new Date().toLocaleDateString('en-IN')).replace(/\{n\}/g, n).replace(/\{total\}/g, doc.pages.length + start - 1).replace(/\{roman\}/g, roman(n) || n);
+}
+// one item of the header/footer canvas (sx, sy fit it to the current page size)
+function tplNode(item, p, sx, sy = sx) {
+  const d = document.createElement('div');
+  d.className = 'tpl-node';
+  Object.assign(d.style, { position: 'absolute', pointerEvents: 'none', left: item.x * sx + 'px', top: item.y * sy + 'px', width: item.w * sx + 'px' });
+  if (item.type === 'image') {
+    const m = new Image(); m.src = item.src; m.draggable = false;
+    m.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none';
+    d.style.height = item.h * sx + 'px'; m.style.opacity = item.alpha ?? 1;
+    d.append(m);
+  } else {
+    const t = document.createElement('div');
+    t.textContent = hfText({ type: 'text', value: item.text }, p);
+    Object.assign(t.style, { fontSize: item.size * sx + 'px', color: item.color, fontFamily: family(item.font), fontWeight: item.bold ? 700 : 400, fontStyle: item.italic ? 'italic' : 'normal', textAlign: item.align, lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minHeight: '1.3em' });
+    d.append(t);
+  }
+  return d;
 }
 function drawHF(pg, p) {
   if (doc.hfOff?.[p]) return;
-  const slots = hfSlots(doc), W = doc.w - 40;
+  const t = doc.tpl;
+  t?.items.forEach(item => pg.appendChild(tplNode(item, p, doc.w / t.W, doc.h / t.H)));
+  // same side margins as the page text; centred inside the top / bottom margin
+  const slots = hfSlots(doc), M = Math.round(doc.w * .08), W = doc.w - 2 * M;
   HF_KEYS.forEach(key => {
     const t = hfText(slots[key], p); if (!t) return;
     const row = key[0], col = 'lcr'.indexOf(key[1]);
@@ -34,8 +55,8 @@ function drawHF(pg, p) {
     d.className = 'hf-slot'; d.dataset.slot = key; d.textContent = t;
     Object.assign(d.style, {
       position: 'absolute', pointerEvents: 'none', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 1.3,
-      [row === 'h' ? 'top' : 'bottom']: '10px',
-      left: 20 + (alone ? 0 : col * W / 3) + 'px', width: (alone ? W : W / 3) + 'px',
+      [row === 'h' ? 'top' : 'bottom']: '0', height: M + 'px', display: 'flex', flexDirection: 'column', justifyContent: 'center',
+      left: M + (alone ? 0 : col * W / 3) + 'px', width: (alone ? W : W / 3) + 'px',
       textAlign: ['left', 'center', 'right'][col],
       fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif'),
       fontWeight: parseInt(doc.hfWeight || '400'), fontStyle: (doc.hfWeight || '').endsWith('i') ? 'italic' : 'normal'
