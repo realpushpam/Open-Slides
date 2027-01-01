@@ -32,7 +32,7 @@ html[data-mode=dark] body, html[data-mode=dark] #home {
     #15171c !important;
 }
 html[data-mode=dark] #area { background: transparent !important; }
-html[data-mode=dark] :is(#topbar, #menu, .toolbar-wrap, #list, #side, #inkbar, .home-card) {
+html[data-mode=dark] :is(#topbar, #menu, .toolbar-wrap, #list, #side, #inkbar) {
   background: var(--grain), var(--frost) !important;
   border-color: var(--frost-edge) !important;
   -webkit-backdrop-filter: blur(22px) saturate(115%) !important;
