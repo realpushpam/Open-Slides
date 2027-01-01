@@ -1,0 +1,9 @@
+body,#area{background:#121317!important}
+#topbar,#menu,.toolbar-wrap,#list,#side,#pop,#dd,dialog,#cmd-box{background:#1b1c1f!important;backdrop-filter:none!important}
+.o.body,.o.body:focus{outline:0!important;border:0;caret-color:#8ab4f8}
+#home{position:fixed;inset:0;z-index:150;background:#121317;overflow:auto;padding:16px}
+#home .row{display:flex;flex-wrap:wrap;gap:8px;background:#1b1c1f;border-radius:12px;padding:10px;margin-top:10px}
+#home .row button:first-child{flex:1 1 100%;justify-content:flex-start;font-size:16px}
+#ink{position:absolute;inset:0;touch-action:none;z-index:20;cursor:crosshair}
+#inkbar{position:fixed;left:8px;right:8px;bottom:8px;z-index:90;display:flex;flex-wrap:wrap;gap:8px;background:#26272b;padding:8px;border-radius:12px}
+.material-symbols-outlined img{width:20px;height:20px;display:block}

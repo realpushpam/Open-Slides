@@ -1,0 +1,54 @@
+/* Glass theme: accent color ke saath badalta hai */
+body{background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--acc,#0b57d0) 55%,transparent),transparent 55%),radial-gradient(circle at 100% 35%,color-mix(in srgb,var(--acc,#0b57d0) 30%,#d946ef55),transparent 50%),radial-gradient(circle at 25% 100%,#06b6d455,transparent 55%),var(--low)}
+:root{--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.7)}
+:root[data-mode=dark]{--glass:rgba(28,30,36,.55);--edge:rgba(255,255,255,.14)}
+#topbar,#menu,.toolbar-wrap,#list,#side,#status{background:var(--glass)!important;border-color:var(--edge)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+#pop,#cp,#dd,dialog#fd,#hf,#nd{background:color-mix(in srgb,var(--sur) 78%,transparent)!important;color:var(--on);border:1px solid var(--edge)!important;border-radius:16px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 36px #0006}
+#std,#hf input,#hf select,.bar select{background:var(--glass);border-color:var(--edge)}
+#area{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc,#0b57d0) 22%,#08090b),#08090b 75%)!important}
+button.primary,#list .add{box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#0b57d0) 40%,transparent)}
+.th{border-radius:14px}
+
+/* White look (light mode) */
+:root[data-mode=light]{--sur:#fff;--low:#f6f7f9;--con:#fff;--glass:rgba(255,255,255,.88);--edge:#e3e5ea}
+[data-mode=light] body{background:#fff}
+[data-mode=light] #area{background:#fff!important}
+[data-mode=light] #wrap{outline:1.5px solid #9aa0ab;box-shadow:0 8px 28px #0000002e}
+
+/* Tools panel (header) */
+#side{position:static;width:auto;flex:none;max-height:36vh;overflow-y:auto;padding:0 12px 10px;border:0;border-bottom:1px solid var(--linev);border-radius:0;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+#side>*{flex:none}
+#tools-x{position:sticky;top:4px;align-self:flex-end;margin-bottom:-40px;z-index:2;background:var(--low)}
+#side{padding-top:6px!important}
+#side section{padding-right:40px}
+#side section{display:flex;flex-direction:column;gap:8px;width:100%;max-width:760px;margin:0 auto;font-size:12px}
+#side section .studio-row,#side .btn-grid,#side .btn-grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#side .studio-row button,#side .studio-row select{height:36px;font-size:12px;background:var(--low);color:var(--on)}
+#side .geo-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+#side.idle [data-sec=obj]>:not(.need-sel),#side:not(.idle) .need-sel{display:none!important}
+#imgtools:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:center}
+#imgtools:not([hidden])~.need-img,[data-sec=img]:has(#imgtools:not([hidden])) .need-img{display:none}
+.hint{margin:8px 0;text-align:center;color:var(--var)}
+#layers{margin:0;border-radius:8px;overflow:hidden}
+#layers .tab{display:none}
+#sim-badge{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:60;background:#b3261e;color:#fff;padding:0 14px;border-radius:20px;font-size:12px;white-space:nowrap}
+#main.sort #list{width:100%}
+
+/* Slide 3-dot menu */
+.th{position:relative}
+.th .dots{position:absolute;top:2px;right:2px;min-width:28px;min-height:28px;height:28px;width:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
+
+/* Pinch zoom: gestures JS handle karta hai */
+#area{touch-action:none;overscroll-behavior:contain}
+
+/* Right-side glass popup (Object … History) */
+#side{position:fixed!important;right:8px;top:var(--pop-top,90px);width:min(360px,calc(100vw - 16px))!important;max-height:calc(100dvh - var(--pop-top,90px) - 40px)!important;z-index:60;padding:0 12px 12px!important;color:var(--on);
+ background:color-mix(in srgb,var(--sur) 62%,transparent)!important;border:1px solid var(--edge)!important;border-radius:16px!important;box-shadow:0 16px 44px #0007,inset 0 1px 0 var(--edge);
+ -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+#side[hidden]{display:none!important}
+#side#side#side#side.idle>section:not([hidden]){display:flex!important}
+#side#side#side#side.idle>#tools-x{display:block!important;flex:none}
+#side::before{content:attr(data-title);position:sticky;top:0;z-index:1;padding:14px 0 6px;font-size:14px;font-weight:600}
+#tools-x{order:-1;top:8px;margin-bottom:-44px}
+#side section{padding-right:0!important}
+#side section .studio-row,#side .btn-grid,#side .btn-grid-3,#side .geo-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))!important}

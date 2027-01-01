@@ -1,0 +1,160 @@
+:root {
+  --pri: #0b57d0;
+  --pri-hover: #0842a0;
+  --sec: #d3e3fd;
+  --onsec: #041e49;
+  --sur: #ffffff;
+  --low: #f0f4f9;
+  --con: #f8fafd;
+  --on: #1f1f1f;
+  --var: #444746;
+  --line: #c4c7c5;
+  --linev: #e0e2ec;
+  --shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; height: 100vh; display: flex; flex-direction: column;
+  font: 14px 'Roboto', sans-serif; background: var(--low); color: var(--on);
+  overflow: hidden;
+}
+.material-symbols-outlined {
+  font-size: 20px; line-height: 1; user-select: none;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+/* Header & Topbar */
+#topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 14px 4px; background: var(--sur); gap: 10px;
+  border-bottom: 1px solid var(--linev); flex: none;
+}
+#brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+#brand .logo-icon {
+  color: var(--pri); font-size: 26px; background: var(--sec);
+  padding: 5px; border-radius: 10px;
+}
+.title-wrap { display: flex; flex-direction: column; min-width: 0; }
+#doc-title {
+  border: 1px solid transparent; padding: 2px 6px; border-radius: 6px;
+  font-size: 16px; font-weight: 500; color: var(--on); background: transparent;
+  width: min(260px, 48vw); outline: none; text-overflow: ellipsis;
+}
+#doc-title:hover, #doc-title:focus { border-color: var(--line); background: var(--low); }
+
+/* Menu Bar */
+#menu {
+  display: flex; gap: 2px; padding: 2px 12px; background: var(--sur);
+  border-bottom: 1px solid var(--linev); overflow-x: auto; flex: none;
+  scrollbar-width: none;
+}
+#menu::-webkit-scrollbar { display: none; }
+#menu button {
+  padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--on);
+  border-radius: 6px; min-height: 30px; min-width: auto;
+}
+
+/* Unified Scrollable Toolbars */
+.toolbar-wrap {
+  background: var(--sur); padding: 6px 10px; border-bottom: 1px solid var(--linev);
+  display: flex; flex-direction: column; gap: 6px; flex: none;
+}
+.bar {
+  display: flex; gap: 4px; align-items: center; overflow-x: auto;
+  scrollbar-width: none; padding: 2px 4px;
+}
+.bar::-webkit-scrollbar { display: none; }
+#std {
+  background: var(--low); border-radius: 24px; padding: 3px 10px;
+  width: fit-content; max-width: 100%;
+}
+#fmtbar { padding: 2px 4px; }
+.sep { width: 1px; height: 22px; background: var(--linev); margin: 0 4px; flex: none; }
+
+button, select, input, textarea {
+  font: inherit; min-height: 34px; min-width: 34px; flex: none;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--var); cursor: pointer; display: inline-flex;
+  align-items: center; justify-content: center; gap: 5px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+button:hover { background: rgba(0,0,0,0.06); color: var(--on); }
+button:active, button.on { background: var(--sec); color: var(--onsec); }
+button.primary {
+  background: var(--pri); color: #fff; padding: 0 16px;
+  border-radius: 20px; font-weight: 500;
+}
+button.primary:hover { background: var(--pri-hover); color: #fff; }
+input, textarea, .bar select {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--sur);
+  color: var(--on); padding: 0 8px; cursor: text; height: 34px;
+}
+select { cursor: pointer; }
+input[type=color] { width: 38px; padding: 2px; cursor: pointer; }
+
+/* Main Workspace */
+#main { flex: 1; display: flex; min-height: 0; position: relative; }
+
+/* Thumbnails Sidebar */
+#list {
+  width: 156px; overflow-y: auto; background: var(--sur);
+  border-right: 1px solid var(--linev); padding: 12px 10px; flex: none;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.th {
+  display: flex; gap: 8px; padding: 5px; border: 2px solid transparent;
+  border-radius: 10px; cursor: pointer; align-items: flex-start;
+  font-size: 12px; color: var(--var); transition: background 0.15s;
+}
+.th:hover { background: var(--low); }
+.th.on { border-color: var(--pri); background: var(--sec); color: var(--onsec); font-weight: 600; }
+.th > span { min-width: 14px; text-align: right; padding-top: 2px; }
+.th > div {
+  overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  pointer-events: none; border-radius: 4px; background: #fff; flex: 1;
+}
+
+/* Canvas Area */
+#area {
+  flex: 1; overflow: auto; padding: 28px; background: var(--low);
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+#wrap {
+  margin: auto; box-shadow: 0 8px 28px rgba(0,0,0,0.14);
+  border-radius: 4px; background: #fff; position: relative;
+}
+.page { position: relative; overflow: hidden; background: #fff; transform-origin: 0 0; }
+.empty-hint {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: #999; pointer-events: none;
+  gap: 8px; font-size: 18px; text-align: center; padding: 20px;
+}
+
+/* Canvas Objects */
+.o { position: absolute; touch-action: none; user-select: none; cursor: grab; }
+.o:active { cursor: grabbing; }
+.t {
+  white-space: pre-wrap; word-wrap: break-word; overflow: hidden;
+  line-height: 1.35; padding: 6px;
+}
+.t[contenteditable="true"], .t[contenteditable="plaintext-only"] {
+  outline: 2px solid var(--pri) !important; cursor: text !important;
+  user-select: text !important; touch-action: auto !important;
+  background: rgba(255,255,255,0.08); overflow-y: auto;
+}
+.o img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+.o.sel { outline: 2px solid var(--pri); z-index: 10; }
+.o.sel .h {
+  position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px;
+  background: var(--pri); border: 2px solid #fff; border-radius: 50%;
+  cursor: nwse-resize; box-shadow: 0 2px 5px rgba(0,0,0,0.3); touch-action: none;
+}
+.o.sel .move-tag {
+  position: absolute; top: -26px; left: 0; background: var(--pri); color: #fff;
+  font-size: 11px; padding: 3px 8px; border-radius: 6px; pointer-events: none;
+  white-space: nowrap; display: flex; align-items: center; gap: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.o.sel .h::after { content: ''; position: absolute; inset: -12px; }
+

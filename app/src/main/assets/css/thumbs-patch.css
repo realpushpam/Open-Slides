@@ -1,0 +1,17 @@
+/* 1. Page sidebar */
+#list .th { flex: none; flex-direction: column; align-items: center; gap: 3px; padding: 4px; }
+#list .th > span { align-self: flex-start; text-align: left; }
+#list .th > div { flex: none; }
+
+/* 2. Borderless canvas */
+html[data-mode] #wrap { outline: 0; box-shadow: none; border-radius: 0; }
+html[data-mode] #area { background: var(--low) !important; }
+
+/* 3. Fonts: search hata, star add */
+#fq { display: none; }
+#fu { margin-left: auto; }
+#fl .fr { display: flex; align-items: center; }
+#fl .fr button:first-child { flex: 1; min-width: 0; }
+#fl .fr .star { width: 40px; flex: none; padding: 0; text-align: center; font-size: 18px; }
+#fl .fr .star[aria-pressed="true"] { color: #e8a100; }
+#fl hr { border: 0; border-top: 1px solid var(--linev); margin: 4px 0; }
