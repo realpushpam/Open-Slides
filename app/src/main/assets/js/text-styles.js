@@ -24,20 +24,6 @@
   }
   const lineIndex = (lines, node) => lines.findIndex(l => l.br === node || l.src === node || l.nodes.some(n => n === node || n.contains(node)));
 
-  // remember which lines are selected (the selection is lost once a menu opens)
-  let picked = null;
-  document.addEventListener('selectionchange', () => {
-    const el = document.querySelector('#wrap .body[contenteditable]'), s = getSelection();
-    if (!el || !s.rangeCount || !el.contains(s.anchorNode)) return;
-    const r = s.getRangeAt(0), lines = linesOf(el);
-    const at = (box, off) => box.nodeType === 1 ? box.childNodes[Math.min(off, box.childNodes.length - 1)] || box : box;
-    let from = lineIndex(lines, at(r.startContainer, r.startOffset));
-    let to = r.collapsed ? from : lineIndex(lines, at(r.endContainer, Math.max(0, r.endOffset - (r.endContainer.nodeType === 1 ? 1 : 0))));
-    if (from < 0) from = lines.length - 1;
-    if (to < from) to = from;
-    picked = { page, from, to };
-  });
-
   const bodyOf = p => doc.pages[p]?.find(o => o.body);
   const bodyEl = p => draw(p, 1, false).querySelector('.body');
 
@@ -69,12 +55,12 @@
   }
   const restyleAll = () => doc.pages.forEach((_, p) => restyle(p, d => d.dataset.ps));
 
-  const target = () => picked && picked.page === page && bodyOf(page) ? picked : null;
+  const target = () => Rich.lineRange();
   const inPick = (t, i) => i >= t.from && i <= t.to;
   const finishTyping = () => { if (document.activeElement?.isContentEditable) document.activeElement.blur(); };
 
   function apply(id) {
-    const t = target(); if (!t) return alert('Pehle text par tap karein ya text select karein');
+    const t = target(); if (!t) return alert('Pehle text select karein');
     finishTyping();
     change(() => restyle(page, (d, i) => inPick(t, i) ? id : null));
   }
@@ -116,28 +102,17 @@
 
   function open() {
     const now = current();
-    const group = (label, id, actions) => {
-      const head = button('', null), sub = document.createElement('div'), name = document.createElement('span');
-      head.className = 'ps-row'; sub.className = 'ps-sub'; sub.hidden = true;
-      name.textContent = label;
-      if (id) {
-        const s = styleOf(id);
-        Object.assign(name.style, { fontSize: Math.min(30, Math.max(15, s.size * .65)) + 'px', color: s.color, fontWeight: s.weight, fontStyle: s.italic ? 'italic' : 'normal', fontFamily: s.font ? family(s.font) : '' });
-        if (id === now) head.classList.add('on');
-      }
-      head.append(name);
-      head.onclick = () => {
-        const show = sub.hidden;
-        menu.querySelectorAll('.ps-sub').forEach(x => x.hidden = true);
-        sub.hidden = !show; if (show) sub.scrollIntoView({ block: 'nearest' });
-      };
-      sub.append(...actions.map(([text, f]) => button(text, () => { menu.hidden = true; f(); })));
-      return [head, sub];
+    const row = (id, n) => {
+      const s = styleOf(id), b = button(n, () => { menu.hidden = true; apply(id); });
+      b.className = 'ps-row' + (id === now ? ' on' : '');
+      Object.assign(b.style, { fontSize: Math.min(30, Math.max(15, s.size * .65)) + 'px', color: s.color, fontWeight: s.weight, fontStyle: s.italic ? 'italic' : 'normal', fontFamily: s.font ? family(s.font) : '' });
+      return b;
     };
-    menu.replaceChildren(
-      ...Object.entries(NAMES).flatMap(([id, n]) => group(n, id, [['Apply ' + n, () => apply(id)], ['Update ' + n + ' to match', () => update(id)]])),
-      ...group('Options', null, options)
-    );
+    const more = document.createElement('div'); more.className = 'ps-sub'; more.hidden = true;
+    more.append(...Object.entries(NAMES).map(([id, n]) => button('Update ' + n + ' to match', () => { menu.hidden = true; update(id); })),
+      ...options.map(([t, f]) => button(t, () => { menu.hidden = true; f(); })));
+    const opt = button('Options', () => { more.hidden = !more.hidden; }); opt.className = 'ps-row';
+    menu.replaceChildren(...Object.entries(NAMES).map(([id, n]) => row(id, n)), opt, more);
     menu.hidden = false;
     const r = $('psbtn').getBoundingClientRect();
     menu.style.top = r.bottom + 4 + 'px';
