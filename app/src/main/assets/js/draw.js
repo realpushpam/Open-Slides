@@ -1,7 +1,88 @@
+const HF_KEYS = ['hl', 'hc', 'hr', 'fl', 'fc', 'fr'];
+const PN_FORMATS = ['{n}', 'Page {n}', '{n} / {total}', 'Page {n} of {total}', '- {n} -', '{roman}'];
+
+// six header/footer sections; older projects are converted from header/footer/date/num
+function hfSlots(d) {
+  if (d.hf) return d.hf;
+  const s = {};
+  if (d.header) s['h' + (d.headerAlign || 'left')[0]] = { type: 'text', value: d.header };
+  if (d.footer) s.fl = { type: 'text', value: d.footer };
+  if (d.dateMode) s.fc = { type: 'date', value: d.dateMode === 'fixed' ? d.dateText || '' : '' };
+  if (d.num) s.fr = { type: 'num' };
+  return s;
+}
+function roman(n) {
+  let r = '';
+  for (const [v, t] of [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]) while (n >= v) { r += t; n -= v; }
+  return r;
+}
+function hfText(slot, p) {
+  if (!slot?.type) return '';
+  if (slot.type === 'date') return slot.value || new Date().toLocaleDateString('en-IN');
+  const start = doc.pnStart ?? 1, n = p + start;
+  const t = slot.type === 'num' ? doc.pnFormat || '{n}' : slot.value || '';
+  return t.replace(/\{n\}/g, n).replace(/\{total\}/g, doc.pages.length + start - 1).replace(/\{roman\}/g, roman(n) || n);
+}
+function drawHF(pg, p) {
+  if (doc.hfOff?.[p]) return;
+  const slots = hfSlots(doc), W = doc.w - 40;
+  HF_KEYS.forEach(key => {
+    const t = hfText(slots[key], p); if (!t) return;
+    const row = key[0], col = 'lcr'.indexOf(key[1]);
+    const alone = !HF_KEYS.some(k => k !== key && k[0] === row && hfText(slots[k], p));
+    const d = document.createElement('div');
+    d.className = 'hf-slot'; d.dataset.slot = key; d.textContent = t;
+    Object.assign(d.style, {
+      position: 'absolute', pointerEvents: 'none', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 1.3,
+      [row === 'h' ? 'top' : 'bottom']: '10px',
+      left: 20 + (alone ? 0 : col * W / 3) + 'px', width: (alone ? W : W / 3) + 'px',
+      textAlign: ['left', 'center', 'right'][col],
+      fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif'),
+      fontWeight: parseInt(doc.hfWeight || '400'), fontStyle: (doc.hfWeight || '').endsWith('i') ? 'italic' : 'normal'
+    });
+    pg.appendChild(d);
+  });
+}
+
+const WM_DEFAULT = { mode: '', text: '', color: '#808080', textSize: 64, textAlpha: .15, angle: -30, img: '', imgSize: 50, imgAlpha: .2, pos: 'center' };
+
+// older projects: image watermark object on every page, and/or studio.watermark text
+function upgradeWatermark() {
+  const old = doc.pages.flat().find(o => o.wm), text = doc.studio?.watermark;
+  if (!old && !text) return;
+  const w = { ...WM_DEFAULT, ...doc.wm };
+  if (old) { w.img = old.src; w.imgAlpha = old.alpha ?? .2; w.imgSize = Math.round(old.w / Math.min(doc.w, doc.h) * 100); doc.pages.forEach((p, n) => doc.pages[n] = p.filter(o => !o.wm)); sel = null; }
+  if (text) { w.text = text; doc.studio.watermark = ''; }
+  w.mode = w.img && w.text ? 'both' : w.img ? 'image' : 'text';
+  doc.wm = w;
+}
+function drawWatermark(pg) {
+  const w = { ...WM_DEFAULT, ...doc.wm };
+  const img = w.img && (w.mode === 'image' || w.mode === 'both'), text = w.text && (w.mode === 'text' || w.mode === 'both');
+  if (!img && !text) return;
+  const layer = document.createElement('div');
+  layer.className = 'wm-layer';
+  const [v, h] = { center: ['center', 'center'], top: ['flex-start', 'center'], bottom: ['flex-end', 'center'], tl: ['flex-start', 'flex-start'], tr: ['flex-start', 'flex-end'], bl: ['flex-end', 'flex-start'], br: ['flex-end', 'flex-end'] }[w.pos] || ['center', 'center'];
+  layer.style.cssText = `position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:40px;box-sizing:border-box;pointer-events:none;justify-content:${v};align-items:${h}`;
+  if (img) {
+    const m = new Image(), s = Math.min(doc.w, doc.h) * w.imgSize / 100;
+    m.src = w.img; m.style.cssText = `width:${s}px;height:${s}px;object-fit:contain;flex:none;opacity:${w.imgAlpha}`;
+    layer.appendChild(m);
+  }
+  if (text) {
+    const t = document.createElement('div');
+    t.textContent = w.text;
+    t.style.cssText = `max-width:100%;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700;line-height:1.2;font-size:${w.textSize}px;color:${w.color};opacity:${w.textAlpha};transform:rotate(${w.angle}deg)`;
+    t.style.fontFamily = family(w.font || 'Roboto');
+    layer.appendChild(t);
+  }
+  pg.appendChild(layer);
+}
+
 function draw(p, k, edit) {
+  upgradeWatermark();
   const pg = document.createElement('div');
   pg.className = 'page';
-  if (doc.studio?.watermark) { pg.classList.add('wm'); pg.dataset.wm = doc.studio.watermark; }
   if (edit && doc.studio?.baseline) pg.classList.add('basegrid');
   Object.assign(pg.style, {
     width: doc.w + 'px', height: doc.h + 'px',
@@ -84,24 +165,11 @@ function draw(p, k, edit) {
     pg.appendChild(e);
   });
 
-  const foot = (t, css) => {
-    const d = document.createElement('div');
-    d.textContent = t;
-    d.style.cssText = 'position:absolute;bottom:10px;pointer-events:none;' + css;
-    Object.assign(d.style, { fontSize: (doc.hfSize || 14) + 'px', color: doc.hfColor || '#666666', fontFamily: family(doc.hfFont || 'sans-serif'), fontWeight: parseInt(doc.hfWeight || '400'), fontStyle: (doc.hfWeight || '').endsWith('i') ? 'italic' : 'normal' });
-    pg.appendChild(d);
-  };
-  if (!doc.hfOff?.[p]) {
-    if (doc.header) foot(doc.header, 'top:10px;bottom:auto;left:20px;right:20px;text-align:' + (doc.headerAlign || 'left'));
-    if (doc.footer) foot(doc.footer, 'left:20px');
-    const date = doc.dateMode === 'auto' ? new Date().toLocaleDateString('en-IN') : doc.dateMode === 'fixed' ? doc.dateText : '';
-    if (date) foot(date, 'left:0;right:0;text-align:center');
-    if (doc.num) foot(p + 1, 'right:20px');
-  }
+  drawWatermark(pg);
+  drawHF(pg, p);
   if (edit && grid) {
     pg.style.backgroundImage = 'linear-gradient(#0001 1px,transparent 1px),linear-gradient(90deg,#0001 1px,transparent 1px)';
     pg.style.backgroundSize = '20px 20px';
   }
   return pg;
 }
-
