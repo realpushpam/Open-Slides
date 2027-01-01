@@ -2,8 +2,22 @@ body,#area{background:#121317!important}
 #topbar,#menu,.toolbar-wrap,#list,#side,#pop,#dd,dialog,#cmd-box{background:#1b1c1f!important;backdrop-filter:none!important}
 .o.body,.o.body:focus{outline:0!important;border:0;caret-color:#8ab4f8}
 #home{position:fixed;inset:0;z-index:150;background:#121317;overflow:auto;padding:16px}
-#home .row{display:flex;flex-wrap:wrap;gap:8px;background:#1b1c1f;border-radius:12px;padding:10px;margin-top:10px}
-#home .row button:first-child{flex:1 1 100%;justify-content:flex-start;font-size:16px}
 #ink{position:absolute;inset:0;touch-action:none;z-index:20;cursor:crosshair}
 #inkbar{position:fixed;left:8px;right:8px;bottom:8px;z-index:90;display:flex;flex-wrap:wrap;gap:8px;background:#26272b;padding:8px;border-radius:12px}
 .material-symbols-outlined img{width:20px;height:20px;display:block}
+
+/* Home screen */
+#home>*{max-width:880px;margin-inline:auto}
+.home-head{display:flex;justify-content:space-between;align-items:center}
+.home-head h1{font-size:26px;margin:8px 0}
+#home .home-new{display:flex;justify-content:center;width:100%;min-height:56px;margin-block:12px 20px;border-radius:16px;background:var(--pri);color:var(--sur);font-size:16px;font-weight:600}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.home-card{display:flex;flex-direction:column;min-width:0;padding:8px;border:1px solid var(--linev);border-radius:18px;background:var(--con)}
+#home .home-open{display:flex;flex-direction:column;align-items:stretch;gap:4px;height:auto;padding:0;text-align:left}
+.home-thumb{height:132px;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:12px;background:rgba(127,127,127,.14)}
+.home-thumb span{height:100%;max-width:100%;overflow:hidden;padding:8px;font-size:9px;color:#777;box-shadow:0 4px 14px #0005}
+.home-open strong,.home-open small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline:4px}
+.home-open small{color:var(--var)}
+.home-acts{display:flex;flex-wrap:wrap;justify-content:space-between}
+#home .home-acts button{padding:0 4px;font-size:12px}
+[data-mode=light] #home{background:var(--low);color:var(--on)}
