@@ -20,9 +20,30 @@ $('fbtn').onclick = () => {
 $('fx').onclick = () => $('fd').close();
 $('fu').onclick = () => $('ff').click();
 const fontDb = () => new Promise((ok, no) => { const q = indexedDB.open('openslides-fonts', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-async function useFont(name, data) {
-  const face = new FontFace(name, data); await face.load(); document.fonts.add(face);
+const FAM = {};
+const WNAMES = { 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black' };
+function parseFont(file) {
+  const stem = file.replace(/\.(ttf|otf|woff2?)$/i, ''), at = stem.indexOf('-');
+  const family = at < 0 ? stem : stem.slice(0, at), s = at < 0 ? '' : stem.slice(at).toLowerCase().replace(/[^a-z]/g, '');
+  const hit = [['extralight', 200], ['ultralight', 200], ['semibold', 600], ['demibold', 600], ['extrabold', 800], ['ultrabold', 800], ['thin', 100], ['light', 300], ['medium', 500], ['bold', 700], ['heavy', 800], ['black', 900]].find(([k]) => s.includes(k));
+  let weight = s.includes('variable') ? '100 900' : String(hit ? hit[1] : 400);
+  if (family.toLowerCase() === 'cooperhewitt' && s.includes('heavy')) weight = '900';
+  return { family, weight, style: /italic|oblique/.test(s) ? 'italic' : 'normal', stem };
+}
+function addFace(file, src) {
+  const { family: name, weight, style, stem } = parseFont(file);
+  document.fonts.add(new FontFace(name, src, { weight, style }));
+  if (stem !== name) document.fonts.add(new FontFace(stem, src)); // purane projects ke naam chalte rahein
+  (FAM[name] ||= new Set());
+  (weight.includes(' ') ? Object.keys(WNAMES) : [weight]).forEach(w => FAM[name].add(w + (style === 'italic' ? 'i' : '')));
   if (!mine.has(name)) { mine.add(name); $('font').add(new Option(name, name)); }
+  return name;
+}
+const variantsOf = name => [...(FAM[name] || ['400', '400i', '700', '700i'])].sort((a, b) => parseInt(a) - parseInt(b) || a.length - b.length)
+  .map(v => [v, WNAMES[parseInt(v)] + (v.endsWith('i') ? ' Italic' : '')]);
+async function useFont(file, data) {
+  await new FontFace('probe', data).load(); // kharab file yahin ruk jayegi
+  return addFace(file, data);
 }
 async function unzipFonts(buf) {
   const v = new DataView(buf), u = new Uint8Array(buf), out = [];
@@ -54,8 +75,8 @@ async function uploadFont(input) {
     catch (e) { bad++; continue; }
     for (const [file, data] of list) {
       const name = file.replace(/\.\w+$/, '').replace(/["'\\]/g, '');
-      try { await useFont(name, data); } catch (e) { bad++; continue; }
-      first = first || name; ok++;
+      let fam; try { fam = await useFont(name, data); } catch (e) { bad++; continue; }
+      first = first || fam; ok++;
       try { (await fontDb()).transaction('f', 'readwrite').objectStore('f').put(data, name); } catch (e) {}
     }
   }
