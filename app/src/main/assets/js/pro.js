@@ -202,15 +202,22 @@
     const list = (await run('readonly', s => s.getAll())).sort((a, b) => b.t - a.t);
     $('home')?.remove();
     const h = H('div'); h.id = 'home';
-    h.append(btn('＋ New project', () => load({ ...blank(), w: 794, h: 1122 })), btn('Close', () => h.remove()));
+    const box = (c, ...k) => { const e = H('div'); e.className = c; e.append(...k); return e; };
+    const text = (t, v) => { const e = H(t); e.textContent = v; return e; };
+    const make = btn('＋ New presentation', () => load({ ...blank(), w: 794, h: 1122 })); make.className = 'home-new';
+    const grid = box('home-grid');
+    h.append(box('home-head', text('h1', 'Your projects'), btn('Close', () => h.remove())), make, grid);
+    if (!list.length) grid.append(text('p', 'No projects yet. Tap New presentation to start.'));
     list.forEach(rec => {
-      const d = JSON.parse(rec.data), r = H('div'); r.className = 'row';
+      const d = JSON.parse(rec.data), n = d.pages?.length || 1;
       const put = x => run('readwrite', s => s.put({ id: x.id, t: Date.now(), data: JSON.stringify(x) })).then(home);
-      r.append(btn(d.title, () => load(d)), btn('Open', () => load(d)),
-        btn('Rename', () => { const n = prompt('Name', d.title); if (!n) return; d.title = n; if (d.id === doc.id) { doc.title = n; $('doc-title').value = n; } put(d); }),
+      const paper = text('span', d.title); paper.style.aspectRatio = d.w + ' / ' + d.h; paper.style.background = d.bgs?.[0] || d.bg || '#fff';
+      const open = H('button'); open.className = 'home-open'; open.onclick = () => load(d);
+      open.append(box('home-thumb', paper), text('strong', d.title), text('small', n + (n > 1 ? ' pages, ' : ' page, ') + new Date(rec.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
+      grid.append(box('home-card', open, box('home-acts',
+        btn('Rename', () => { const v = prompt('Name', d.title); if (!v) return; d.title = v; if (d.id === doc.id) { doc.title = v; $('doc-title').value = v; } put(d); }),
         btn('Duplicate', () => put({ ...d, id: Date.now().toString(36), title: d.title + ' copy' })),
-        btn('Delete', async () => { if (!confirm('Delete "' + d.title + '"?')) return; await run('readwrite', s => s.delete(d.id)); if (d.id === doc.id) { doc = blank(); last = ''; $('doc-title').value = doc.title; page = 0; sel = null; render(); } home(); }));
-      h.append(r);
+        btn('Delete', async () => { if (!confirm('Delete \"' + d.title + '\"?')) return; await run('readwrite', s => s.delete(d.id)); if (d.id === doc.id) { doc = blank(); last = ''; $('doc-title').value = doc.title; page = 0; sel = null; render(); } home(); }))));
     });
     document.body.append(h);
   }
