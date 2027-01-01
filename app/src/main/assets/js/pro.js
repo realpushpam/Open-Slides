@@ -5,7 +5,7 @@
     const t = H('template'); t.innerHTML = html || '';
     t.content.querySelectorAll('*').forEach(e => {
       if (!/^(DIV|P|BR|SPAN|B|I|U|S|STRIKE|STRONG|EM|FONT)$/.test(e.tagName)) return e.remove();
-      [...e.attributes].forEach(a => { if (!/^(style|color|face)$/.test(a.name) || /url\(/i.test(a.value)) e.removeAttribute(a.name); });
+      [...e.attributes].forEach(a => { if (!/^(style|color|face|data-ps)$/.test(a.name) || /url\(/i.test(a.value)) e.removeAttribute(a.name); });
     });
     return t.innerHTML;
   };
