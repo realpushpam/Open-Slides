@@ -274,6 +274,8 @@
   const skin = sp => { const n = sp.textContent.trim(), im = new Image(); im.onload = () => sp.replaceChildren(im); im.src = `icons/${n}.svg`; };
   const oldIco = ico; ico = n => { const sp = oldIco(n); skin(sp); return sp; };
   document.querySelectorAll('.material-symbols-outlined').forEach(skin);
-  (window.APP_FONTS || []).forEach(file => { const n = file.replace(/\.\w+$/, ''); new FontFace(n, `url("fonts/${file}")`).load().then(f => { document.fonts.add(f); mine.add(n); $('font').add(new Option(n, n)); }).catch(() => {}); });
+  (window.APP_FONTS || []).forEach(file => addFace(file, `url("fonts/${file}")`));
+  document.fonts.addEventListener('loadingdone', () => { if (!isEditing) render(); });
+  document.querySelector('#brand .logo-icon').onclick = () => C.home[2]();
   render(); home();
 })();
