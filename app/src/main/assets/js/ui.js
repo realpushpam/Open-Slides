@@ -121,7 +121,7 @@ $('st-qr').onclick = C.qr[2]; $('st-bar').onclick = C.barcode[2]; $('st-chart').
 $('st-redact').onclick = C.redact[2]; $('st-seal').onclick = C.seal[2]; $('st-unseal').onclick = C.unseal[2];
 $('st-merge').onclick = () => { const n = prompt('Merge {{name}} with:', 'Pushpam'); if (n) change(() => doc.pages.flat().forEach(o => { if (o.type === 'text') o.text = o.text.replaceAll('{{name}}', n); })); };
 $('st-cite').onclick = () => { const c = prompt('Citation (APA/MLA/IEEE):'); if (c) change(() => { doc.studio = doc.studio || {}; doc.studio.citations = [...(doc.studio.citations || []), c]; }); };
-$('st-wm').onclick = () => { const w = prompt('Watermark text:', doc.studio?.watermark || ''); if (w !== null) change(() => { doc.studio = { ...(doc.studio || {}), watermark: w }; }); };
+$('st-wm').onclick = () => openWM();
 $('st-base').onclick = () => change(() => { doc.studio = { ...(doc.studio || {}), baseline: !doc.studio?.baseline }; });
 function setSim(v) {
   $('st-sim').value = v;
@@ -260,4 +260,3 @@ $('area').onpointerdown = e => {
     if (sel !== null) { document.activeElement?.blur(); sel = null; render(); }
   }
 };
-
