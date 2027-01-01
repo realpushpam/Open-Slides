@@ -155,15 +155,37 @@ html[data-sim="tritanopia"] #area { filter: url(#f-tritanopia); }
   <label>Font variant<select id="hfw"><option value="400">Regular</option><option value="700">Bold</option><option value="400i">Italic</option><option value="700i">Bold Italic</option></select></label>
   <label>Text size<select id="hfz"><option>12</option><option selected>14</option><option>18</option><option>24</option><option>32</option></select></label>
   <label>Text color<button id="hfc" type="button" aria-label="Header and footer text color" value="#666666"></button></label>
-  <label>Header text<input id="hfh" autocomplete="off"></label>
-  <label>Header position<select id="hfa"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
-  <label>Footer text<input id="hff" autocomplete="off"></label>
-  <label>Date<select id="hfm"><option value="">None</option><option value="auto">Today (updates)</option><option value="fixed">Fixed text</option></select></label>
-  <label>Fixed date text<input id="hfd" autocomplete="off"></label>
-  <label class="ck"><input type="checkbox" id="hfn">Slide number</label>
+  <b>Header</b>
+  <div class="hfs" data-k="hl"><span>Left</span><select aria-label="hl content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="hl text"></div>
+  <div class="hfs" data-k="hc"><span>Center</span><select aria-label="hc content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="hc text"></div>
+  <div class="hfs" data-k="hr"><span>Right</span><select aria-label="hr content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="hr text"></div>
+  <b>Footer</b>
+  <div class="hfs" data-k="fl"><span>Left</span><select aria-label="fl content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="fl text"></div>
+  <div class="hfs" data-k="fc"><span>Center</span><select aria-label="fc content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="fc text"></div>
+  <div class="hfs" data-k="fr"><span>Right</span><select aria-label="fr content"><option value="">Khali</option><option value="text">Text</option><option value="date">Date</option><option value="num">Page number</option></select><input autocomplete="off" aria-label="fr text"></div>
+  <label>Page number style<select id="hfpf"><option value="{n}">1</option><option value="Page {n}">Page 1</option><option value="{n} / {total}">1 / 10</option><option value="Page {n} of {total}">Page 1 of 10</option><option value="- {n} -">- 1 -</option><option value="{roman}">i, ii, iii</option></select></label>
+  <label>Numbering kis number se shuru ho<input id="hfps" type="number" min="0" value="1"></label>
   <span>Hide on slides (tap a number)</span>
   <div id="hfp"></div>
   <div><button id="hfx">Cancel</button><button id="hfok">Apply to all</button></div>
+</dialog>
+<dialog id="wmd" aria-label="Watermark">
+  <b>Watermark</b>
+  <label>Type<select id="wmm"><option value="">Off</option><option value="image">Sirf image</option><option value="text">Sirf text</option><option value="both">Image + text</option></select></label>
+  <div id="wmi-box">
+    <button id="wmpick" type="button">Image chunein</button><input id="wmf" type="file" accept="image/*" hidden><img id="wmprev" alt="Watermark preview">
+    <label>Image size<input id="wmis" type="range" min="10" max="100"></label>
+    <label>Image opacity<input id="wmia" type="range" min="5" max="100"></label>
+  </div>
+  <div id="wmt-box">
+    <label>Text<input id="wmtx" autocomplete="off"></label>
+    <label>Text color<button id="wmc" type="button" aria-label="Watermark text color"></button></label>
+    <label>Text size<input id="wmts" type="range" min="16" max="160"></label>
+    <label>Text opacity<input id="wmta" type="range" min="5" max="100"></label>
+    <label>Text angle<input id="wman" type="range" min="-90" max="90"></label>
+  </div>
+  <label>Position<select id="wmpos"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option></select></label>
+  <div class="wm-acts"><button id="wmx">Cancel</button><button id="wmok">Apply to all</button></div>
 </dialog>
 <div id="dd" hidden></div>
 <dialog id="fd" aria-label="Choose font">
