@@ -101,7 +101,12 @@ const C = {
       objs().push(txt({ text: r ? 'Cell' : 'Header', x: doc.w * 0.1 + c * doc.w * 0.8 / 3, y: doc.h * 0.25 + r * 54, w: doc.w * 0.8 / 3, h: 54, size: 20, border: true, bold: !r, align: 'center' }));
   })],
   date: ['Date', 'calendar_today', () => add(txt({ text: new Date().toLocaleDateString('en-IN'), size: 20, w: 180, h: 42 }))],
-  snum: ['Slide Number', 'pin', () => change(() => doc.num = !doc.num)],
+  snum: ['Slide Number', 'pin', () => change(() => {
+    const hf = { ...hfSlots(doc) }, used = HF_KEYS.filter(k => hf[k]?.type === 'num');
+    if (used.length) used.forEach(k => delete hf[k]);
+    else { const k = ['fr', 'fc', 'fl', 'hr', 'hc', 'hl'].find(k => !hf[k]); if (!k) return alert('Header/footer ke sabhi 6 section bhare hain'); hf[k] = { type: 'num' }; }
+    doc.hf = hf; delete doc.num;
+  })],
   footer: ['Header & Footer', 'subtitles', () => openHF()],
   bold: ['Bold', 'format_bold', onText(o => { o.bold = !o.bold; delete o.weight; })],
   italic: ['Italic', 'format_italic', onText(o => { o.italic = !o.italic; })],
