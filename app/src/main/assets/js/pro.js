@@ -167,26 +167,6 @@
     $('wrap').append(svg); document.body.append(bar);
   }
 
-  // image watermark: a normal object, mirrored to every page
-  const wmInput = H('input'); wmInput.type = 'file'; wmInput.accept = 'image/*';
-  wmInput.onchange = () => {
-    const f = wmInput.files[0]; wmInput.value = ''; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => change(() => {
-      doc.pages.forEach((p, n) => doc.pages[n] = p.filter(o => !o.wm));
-      const s = Math.min(doc.w, doc.h) / 2;
-      doc.pages[page].push({ type: 'image', name: 'Watermark', wm: true, src: r.result, color: '', alpha: .2, x: (doc.w - s) / 2, y: (doc.h - s) / 2, w: s, h: s });
-      sel = doc.pages[page].length - 1;
-    });
-    r.readAsDataURL(f);
-  };
-  const del = C.del[2];
-  C.del[2] = () => cur()?.wm ? change(() => { doc.pages.forEach((p, n) => doc.pages[n] = p.filter(o => !o.wm)); sel = null; }) : del();
-  const syncWm = () => {
-    const w = doc.pages[page]?.find(o => o.wm) || doc.pages.flat().find(o => o.wm); if (!w) return;
-    doc.pages.forEach(p => { const i = p.findIndex(o => o.wm); if (i < 0) p.push({ ...w }); else if (p[i] !== w) p[i] = { ...w }; });
-  };
-
   // projects
   const db = new Promise((ok, no) => { const q = indexedDB.open('openslides-projects', 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
   const run = async (mode, f) => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('p', mode), r = f(t.objectStore('p')); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); }); };
@@ -207,26 +187,42 @@
     const make = btn('＋ New presentation', () => load({ ...blank(), w: 794, h: 1122 })); make.className = 'home-new';
     const grid = box('home-grid');
     h.append(box('home-head', text('h1', 'Your projects'), btn('Close', () => h.remove())), make, grid);
+    const previews = [];
     if (!list.length) grid.append(text('p', 'No projects yet. Tap New presentation to start.'));
     list.forEach(rec => {
-      const d = JSON.parse(rec.data), n = d.pages?.length || 1;
+      const d = JSON.parse(rec.data), name = (d.title || '').trim(), named = name && name !== 'Untitled Presentation';
       const put = x => run('readwrite', s => s.put({ id: x.id, t: Date.now(), data: JSON.stringify(x) })).then(home);
-      const paper = text('span', d.title); paper.style.aspectRatio = d.w + ' / ' + d.h; paper.style.background = d.bgs?.[0] || d.bg || '#fff';
       const open = H('button'); open.className = 'home-open'; open.onclick = () => load(d);
-      open.append(box('home-thumb', paper), text('strong', d.title), text('small', n + (n > 1 ? ' pages, ' : ' page, ') + new Date(rec.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
-      grid.append(box('home-card', open, box('home-acts',
-        btn('Rename', () => { const v = prompt('Name', d.title); if (!v) return; d.title = v; if (d.id === doc.id) { doc.title = v; $('doc-title').value = v; } put(d); }),
-        btn('Duplicate', () => put({ ...d, id: Date.now().toString(36), title: d.title + ' copy' })),
-        btn('Delete', async () => { if (!confirm('Delete \"' + d.title + '\"?')) return; await run('readwrite', s => s.delete(d.id)); if (d.id === doc.id) { doc = blank(); last = ''; $('doc-title').value = doc.title; page = 0; sel = null; render(); } home(); }))));
+      open.setAttribute('aria-label', 'Open ' + (named ? name : 'untitled project'));
+      const more = btn('⋮', e => { e.stopPropagation(); popup([
+        item('Rename', () => { const v = prompt('Name', named ? name : ''); if (v === null) return; d.title = v.trim() || 'Untitled Presentation'; if (d.id === doc.id) { doc.title = d.title; $('doc-title').value = d.title; } put(d); }),
+        item('Duplicate', () => put({ ...d, id: Date.now().toString(36), title: named ? name + ' copy' : d.title })),
+        item('Delete', async () => { if (!confirm('Delete "' + (named ? name : 'this project') + '"?')) return; await run('readwrite', s => s.delete(d.id)); if (d.id === doc.id) { doc = blank(); last = ''; $('doc-title').value = doc.title; page = 0; sel = null; render(); } home(); })
+      ], e.clientX, e.clientY); });
+      more.className = 'home-more'; more.setAttribute('aria-label', 'Project options');
+      const card = box('home-card', open, more);
+      if (named) card.append(text('div', name)), card.lastChild.className = 'home-name';
+      grid.append(card);
+      previews.push([open, d]);
     });
     document.body.append(h);
+    // real first-page preview for every project
+    previews.forEach(([el, d]) => {
+      const cur_ = doc, curSel = sel;
+      try {
+        doc = fix(d);
+        const k = Math.min(el.clientWidth / doc.w, 190 / doc.h);
+        const frame = H('div'); Object.assign(frame.style, { width: doc.w * k + 'px', height: doc.h * k + 'px' });
+        frame.append(draw(0, k, false)); el.append(frame);
+      } finally { doc = cur_; sel = curSel; }
+    });
   }
 
   const more = () => popup(['home', 'preview', 'store', 'save', 'open', 'addfont', 'theme', 'draw', 'wmimg', 'ins', 'docu', 'view', 'hist'].map(k => item(C[k][0], C[k][2])), innerWidth, 90);
   Object.assign(C, {
     home: ['Home (projects)', 'home', home], store: ['Save project', 'save', () => persist().then(() => alert('Saved'))],
     addfont: ['Add font file (.ttf, .otf)', 'upload_file', () => $('ff').click()],
-    draw: ['Draw / Handwriting', 'draw', drawMode], wmimg: ['Image watermark', 'branding_watermark', () => wmInput.click()],
+    draw: ['Draw / Handwriting', 'draw', drawMode], wmimg: ['Watermark (image / text)', 'branding_watermark', openWM],
     more: ['More', 'more_horiz', () => setTimeout(more, 0)]
   });
   C.save[0] = 'Export project (JSON)'; C.open[0] = 'Import project (JSON)';
@@ -266,7 +262,7 @@
 
   const oldRender = render;
   render = () => {
-    migrate(); syncWm();
+    upgradeWatermark(); migrate();
     if (!document.querySelector('.body[contenteditable]')) doc.pages.forEach((p, n) => { if (p.some(o => o.body)) reflow(n); });
     oldRender(); persist().catch(() => {});
   };
