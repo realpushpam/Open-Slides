@@ -166,7 +166,8 @@ const ddLabel = () => { for (const [b, sel_] of [['sbtn', 'size'], ['wbtn', 'wei
 for (const [btn, id] of [['sbtn', 'size'], ['wbtn', 'weight']]) $(btn).onclick = () => {
   const d = $('dd');
   if (!d.hidden && d.dataset.for === id) { d.hidden = true; return; }
-  if (cur()?.type !== 'text') return alert('Select a text box first');
+  if (!canStyle()) return;
+  if (id === 'weight') fillVariants();
   d.dataset.for = id; $('pop').hidden = true; $('fd').close();
   d.replaceChildren(...[...$(id).options].map(op => {
     const b = document.createElement('button'); b.textContent = op.text;
@@ -178,7 +179,7 @@ for (const [btn, id] of [['sbtn', 'size'], ['wbtn', 'weight']]) $(btn).onclick =
   if (id === 'size') {
     const row = document.createElement('div'), n = document.createElement('input'), ok = document.createElement('button');
     row.style.cssText = 'display:flex;gap:6px;padding:4px 8px';
-    n.type = 'number'; n.min = 1; n.max = 999; n.placeholder = '1-999'; n.value = cur().size || 24; n.style.width = '80px';
+    n.type = 'number'; n.min = 1; n.max = 999; n.placeholder = '1-999'; n.value = parseInt($('size').value) || 24; n.style.width = '80px';
     ok.textContent = 'Set'; ok.className = 'primary'; ok.style.width = 'auto';
     ok.onclick = () => { const v = +n.value; if (v >= 1 && v <= 999) { d.hidden = true; setSize(v); } };
     row.append(n, ok); d.prepend(row);
