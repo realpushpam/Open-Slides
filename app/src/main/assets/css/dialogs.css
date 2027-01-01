@@ -78,3 +78,18 @@ dialog#fd[open] { display: flex; flex-direction: column; }
 .zoom-ctrl { display: flex; align-items: center; gap: 4px; }
 .zoom-ctrl button { min-width: 26px; min-height: 26px; border-radius: 50%; }
 
+
+/* header/footer sections and watermark dialog */
+#hf div.hfs{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;justify-content:stretch;font-size:12px}
+#hf .hfs input{grid-column:2;min-width:0}
+#hf .hfs input[hidden]{display:none}
+#wmd{max-height:92vh;overflow-y:auto;width:min(340px,94vw);border:0;border-radius:16px;padding:16px;background:var(--sur);color:var(--on)}
+#wmd[open],#wmd>div{display:flex;flex-direction:column;gap:10px}
+#wmd>*,#wmd>div>*{flex:none}
+#wmd>div[hidden]{display:none}
+#wmd label{display:flex;flex-direction:column;gap:2px;font-size:12px}
+#wmd input,#wmd select,#wmd button{min-height:36px;border:1px solid var(--linev);border-radius:8px;padding:0 10px}
+#wmd input[type=range]{border:0;padding:0}
+#wmprev{max-height:90px;object-fit:contain}
+#wmprev[hidden]{display:none}
+#wmd>.wm-acts{flex-direction:row;justify-content:flex-end}
