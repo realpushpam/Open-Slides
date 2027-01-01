@@ -45,6 +45,7 @@ html[data-sim="tritanopia"] #area { filter: url(#f-tritanopia); }
 <div class="toolbar-wrap">
   <div class="bar" id="std"></div>
   <div class="bar" id="fmtbar">
+    <button id="psbtn" title="Text style" style="border:1px solid var(--linev);border-radius:8px;padding:0 10px;white-space:nowrap">Style ▾</button>
     <button id="fbtn" style="min-width:118px;border:1px solid var(--line);justify-content:space-between;padding:0 8px;">Roboto ▾</button>
     <select id="font" hidden></select>
     <button id="wbtn" aria-label="Font style" style="border:1px solid var(--linev);border-radius:8px;padding:0 10px;white-space:nowrap;min-width:98px">Regular ▾</button><select id="weight" hidden></select>
@@ -225,6 +226,8 @@ html[data-sim="tritanopia"] #area { filter: url(#f-tritanopia); }
 <link rel="stylesheet" href="css/accent.css">
 <script src="fonts/fonts.js"></script>
 <script src="js/pro.js"></script>
+<script src="js/text-styles.js"></script>
+<script src="js/template.js"></script>
 <script src="icons.js"></script>
 </body>
 </html>
